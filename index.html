@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>GIWA PUMP — Token Launchpad on GIWA Sepolia</title>
+<meta name="description" content="Launch and trade memecoins on GIWA Sepolia bonding curves, powered by the Ammora SDK." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -14,115 +15,112 @@
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
 </style>
 <style>
-  :root{
-    --bg:#f3f1fb; --surface:#ffffff; --surface2:#ece8fa; --ink:#1a1433; --muted:#5f5784;
-    --border:#ddd5f2; --accent:#6d4aff; --accent-ink:#ffffff; --teal:#079e83;
-    --warn-bg:#fff4e0; --warn-ink:#7a5200; --err-bg:#ffe9e9; --err-ink:#8c1d1d;
-    --ok-bg:#e2f7ef; --ok-ink:#046c55; --chip:#ece8fa;
-    --hero-a:#2a1660; --hero-b:#0b5e52;
-    --shadow:0 10px 30px rgba(42,22,96,.10);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0c0918; --surface:#16112c; --surface2:#1f1840; --ink:#f1edff; --muted:#a79fd0;
-      --border:#2c2454; --accent:#8b6fff; --accent-ink:#ffffff; --teal:#2fe8c8;
-      --warn-bg:#3a2c08; --warn-ink:#ffd98a; --err-bg:#3d1414; --err-ink:#ffb3b3;
-      --ok-bg:#0a3329; --ok-ink:#7df0d4; --chip:#1f1840;
-      --shadow:0 10px 30px rgba(0,0,0,.45);
-    }
-  }
+  :root{--bg:#07090b;--surface:#101418;--surface2:#171d23;--ink:#f2f7f4;--muted:#93a69b;
+    --border:#223029;--accent:#22e07a;--accent-ink:#04140a;--teal:#22d3ee;
+    --warn-bg:#2b2107;--warn-ink:#ffd98a;--err-bg:#331212;--err-ink:#ffb3b3;
+    --ok-bg:#07301d;--ok-ink:#6ff2ae;--chip:#151d19;--shadow:0 18px 50px rgba(0,0,0,.5)}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;
+    background:radial-gradient(900px 420px at 15% -80px,rgba(34,224,122,.20),transparent 60%),
+               radial-gradient(800px 400px at 90% -60px,rgba(34,211,238,.14),transparent 60%),var(--bg)}
   h1,h2,h3{font-family:"Sora",system-ui,sans-serif;margin:0}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:break-all}
-  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px 16px 48px}
   a{color:var(--accent)}
-  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--border);
-    background:var(--surface);color:var(--ink);padding:10px 16px;font-weight:600}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface2);color:var(--ink);padding:10px 18px;font-weight:700;transition:transform .12s,border-color .12s,box-shadow .12s}
+  button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--accent)}
   button:disabled{opacity:.45;cursor:not-allowed}
-  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  button.teal{background:var(--teal);border-color:var(--teal);color:#fff}
-  @media (prefers-color-scheme: dark){ button.teal{color:#04241c} }
-  input,select,textarea{font:inherit;width:100%;border:1px solid var(--border);border-radius:12px;
-    background:var(--surface);color:var(--ink);padding:10px 12px}
-  textarea{min-height:64px;resize:vertical}
-  label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 24px rgba(34,224,122,.35)}
+  button.teal{background:linear-gradient(90deg,var(--accent),var(--teal));border-color:transparent;color:#03130b}
+  input,select,textarea{font:inherit;width:100%;border:1px solid var(--border);border-radius:14px;
+    background:#0b0f12;color:var(--ink);padding:11px 14px}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,224,122,.55);outline-offset:1px}
+  textarea{min-height:60px;resize:vertical}
+  label{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin:14px 0 6px}
   .hint{font-size:.82rem;color:var(--muted);margin-top:6px}
-  /* top bar */
   .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Sora",sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:.02em}
+  .brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--teal));
+    display:flex;align-items:center;justify-content:center;color:#03130b;font-size:1.05rem}
+  .brand em{color:var(--accent);font-style:normal}
   .netchip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--border);
-    border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:600;min-height:2.5rem}
-  .dot{width:9px;height:9px;border-radius:50%;background:#9a93bd;flex:none}
-  .dot.on{background:var(--teal)}
+    border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:600;min-height:2.5rem}
+  .dot{width:9px;height:9px;border-radius:50%;background:#5c6b62;flex:none}
+  .dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
   .walletbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .bal{font-size:.88rem;color:var(--muted)}
-  .bal b{color:var(--ink)}
-  /* hero */
-  .hero{border-radius:22px;padding:28px 24px;color:#fff;box-shadow:var(--shadow);
-    background:linear-gradient(120deg,var(--hero-a),#4b2ea6 55%,var(--hero-b))}
-  .hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;font-weight:800;max-width:20ch}
-  .hero p{max-width:62ch;color:#e6e0ff;margin:12px 0 0}
-  .hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
-  .hstat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px}
-  .hstat .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#cfc6ff}
-  .hstat .v{font-family:"Sora",sans-serif;font-size:1.35rem;font-weight:700;margin-top:2px}
-  .hstat .s{font-size:.8rem;color:#e6e0ff}
-  /* layout */
+  .bal{font-size:.88rem;color:var(--muted)} .bal b{color:var(--ink)}
+  .hero{border:1px solid rgba(34,224,122,.35);border-radius:26px;padding:34px 28px;box-shadow:var(--shadow);
+    background:linear-gradient(120deg,rgba(34,224,122,.16),rgba(16,20,24,.92) 55%,rgba(34,211,238,.14))}
+  .hero h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.05;font-weight:800}
+  .hero h1 em{color:var(--accent);font-style:normal}
+  .hero p{max-width:58ch;color:#c6d6cc;margin:12px 0 0;font-size:1.05rem}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .hero-cta .primary{font-size:1.05rem;padding:14px 28px}
+  .hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+  .hstat{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:16px;padding:14px}
+  .hstat .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .hstat .v{font-family:"Sora",sans-serif;font-size:1.4rem;font-weight:800;margin-top:2px;color:var(--accent)}
+  .hstat .s{font-size:.8rem;color:var(--muted)}
   .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
   @media (min-width:920px){ .grid{grid-template-columns:1.05fr .95fr;align-items:start} }
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
-  .card h2{font-size:1.25rem;font-weight:700}
-  .card .sub{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+  .card h2{font-size:1.35rem;font-weight:800}
+  .card .sub{color:var(--muted);font-size:.93rem;margin:6px 0 0}
   .step{display:flex;gap:12px;margin-top:20px}
-  .stepnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
-    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;margin-top:2px}
-  .stepnum.done{background:var(--teal)}
-  .stepbody{flex:1;min-width:0}
-  .stepbody h3{font-size:1rem;font-weight:700}
+  .stepnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;margin-top:2px}
+  .stepbody{flex:1;min-width:0} .stepbody h3{font-size:1rem;font-weight:700}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .row > *{flex:1 1 auto}
-  .row .fixed{flex:0 0 auto}
+  .row > *{flex:1 1 auto} .row .fixed{flex:0 0 auto}
   .kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:.92rem}
-  .kv:last-child{border-bottom:none}
-  .kv .k{color:var(--muted)}
-  .kv .v{font-weight:600;text-align:right}
+  .kv:last-child{border-bottom:none} .kv .k{color:var(--muted)} .kv .v{font-weight:600;text-align:right}
   .status{border-radius:14px;padding:12px 14px;font-size:.9rem;margin-top:14px;display:none;white-space:pre-wrap;word-break:break-word}
   .status.show{display:block}
-  .status.info{background:var(--chip);color:var(--ink)}
-  .status.ok{background:var(--ok-bg);color:var(--ok-ink)}
-  .status.warn{background:var(--warn-bg);color:var(--warn-ink)}
-  .status.err{background:var(--err-bg);color:var(--err-ink)}
+  .status.info{background:var(--chip);color:var(--ink)} .status.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .status.warn{background:var(--warn-bg);color:var(--warn-ink)} .status.err{background:var(--err-bg);color:var(--err-ink)}
+  .plan{border:1px dashed rgba(34,224,122,.45);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:.88rem;background:rgba(34,224,122,.06)}
+  .plan b{color:var(--accent)}
+  details.tech{margin-top:12px;border:1px solid var(--border);border-radius:14px;padding:10px 14px;background:#0b0f12}
+  details.tech summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted)}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-  .seg button{padding:12px}
-  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-  .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:700;background:var(--chip);color:var(--ink)}
-  .badge.live{background:var(--ok-bg);color:var(--ok-ink)}
+  .seg button{padding:12px;border-radius:14px}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:800;background:var(--chip);color:var(--muted);border:1px solid var(--border)}
+  .badge.live{background:var(--ok-bg);color:var(--ok-ink);border-color:rgba(34,224,122,.4)}
   .badge.ready{background:var(--warn-bg);color:var(--warn-ink)}
   .badge.done{background:var(--surface2);color:var(--muted)}
-  .progress{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:8px}
-  .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));width:0%}
-  /* discover */
-  .launches{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
-  @media (min-width:640px){ .launches{grid-template-columns:1fr 1fr} }
+  .progress{height:9px;border-radius:999px;background:#0b0f12;overflow:hidden;margin-top:10px;border:1px solid var(--border)}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));width:0%;transition:width .5s}
+  .section-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:34px}
+  .section-head h2{font-size:1.6rem;font-weight:800}
+  .discover-tools{display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:flex-end}
+  .discover-tools input{max-width:320px;border-radius:999px}
+  .discover-tools select{max-width:190px;border-radius:999px}
+  .launches{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media (min-width:620px){ .launches{grid-template-columns:1fr 1fr} }
   @media (min-width:1020px){ .launches{grid-template-columns:1fr 1fr 1fr} }
-  .launch{text-align:left;width:100%;padding:16px;border-radius:18px;background:var(--surface)}
-  .launch:hover{border-color:var(--accent)}
-  .launch .name{font-family:"Sora",sans-serif;font-weight:700;font-size:1.05rem}
-  .launch .sym{color:var(--accent);font-weight:700}
-  .launch .meta{font-size:.82rem;color:var(--muted);margin-top:6px}
-  .avatar{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+  .launch{text-align:left;width:100%;padding:0;border-radius:20px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+  .launch:hover{border-color:var(--accent);box-shadow:0 14px 36px rgba(34,224,122,.16)}
+  .launch .banner{height:110px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .launch .banner img{width:100%;height:100%;object-fit:cover;display:block}
+  .launch .banner .initials{font-family:"Sora",sans-serif;font-weight:800;font-size:2.4rem;color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.45)}
+  .launch .banner .badge{position:absolute;top:10px;right:10px;background:rgba(4,10,7,.72)}
+  .launch .body{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .launch .name{font-family:"Sora",sans-serif;font-weight:800;font-size:1.12rem;line-height:1.2}
+  .launch .sym{color:var(--accent);font-weight:800}
+  .launch .meta{font-size:.82rem;color:var(--muted)}
+  .launch .foot{font-size:.86rem;font-weight:700;color:#c6d6cc;margin-top:auto;padding-top:8px}
+  .avatar{width:46px;height:46px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;
     color:#fff;font-family:"Sora",sans-serif;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--teal))}
+  .avatar img{width:100%;height:100%;object-fit:cover}
   .lhead{display:flex;gap:12px;align-items:center}
-  .section-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px}
-  .section-head h2{font-size:1.3rem}
   .how{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
   @media (min-width:820px){ .how{grid-template-columns:1fr 1fr 1fr} }
-  .how .card{padding:18px}
-  .how h3{font-size:1rem;margin-bottom:6px}
+  .how .card{padding:18px} .how h3{font-size:1rem;margin-bottom:6px;color:var(--accent)}
   .how p{margin:0;color:var(--muted);font-size:.92rem}
-  footer{margin-top:30px;color:var(--muted);font-size:.85rem}
-  footer .kv .v{font-weight:500}
+  footer{margin-top:34px;color:var(--muted);font-size:.85rem}
   .checkline{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.9rem}
   .checkline input{width:22px;height:22px;flex:none;margin-top:1px}
   .hidden{display:none !important}
@@ -132,6 +130,7 @@
 <div class="wrap">
 
   <div class="topbar">
+    <div class="brand"><span class="mark">G</span>GIWA<em>PUMP</em></div>
     <span class="netchip"><span class="dot" id="netDot"></span><span id="netLabel">GIWA Sepolia · chain 91342</span></span>
     <div class="walletbox">
       <span class="bal hidden" id="balBox"><b id="balEth">—</b> ETH · <b id="balWeth">—</b> WETH</span>
@@ -141,8 +140,9 @@
   </div>
 
   <section class="hero">
-    <h1>GIWA PUMP — launch a token on GIWA Sepolia</h1>
-    <p>Create your own launchpad Config, issue a token on an Ammora ALC bonding curve, trade it before graduation, then migrate it into on-chain ARL liquidity. Every write is simulated with <span class="mono">eth_call</span> before your wallet is asked to sign.</p>
+    <h1>Launch a coin.<br/>Ride the <em>curve</em>.</h1>
+    <p>Create a token on a GIWA Sepolia bonding curve in two transactions, trade it before graduation, then migrate into on-chain liquidity. Every write is simulated before your wallet signs.</p>
+    <div class="hero-cta"><button type="button" class="primary" id="ctaLaunch">Launch a token</button><button type="button" id="ctaExplore">Explore launches</button></div>
     <div class="hero-stats">
       <div class="hstat"><div class="k">Configs registered</div><div class="v" id="statConfigs">—</div><div class="s">on the V4 registry</div></div>
       <div class="hstat"><div class="k">Launches · last 10k blocks</div><div class="v" id="statLaunches">—</div><div class="s">from LaunchFactory events</div></div>
@@ -151,11 +151,26 @@
     </div>
   </section>
 
+  <div class="section-head" id="discoverHead">
+    <h2>Fresh launches</h2>
+    <div class="discover-tools">
+      <input id="searchInput" placeholder="Search name, symbol or address…" autocomplete="off" />
+      <select id="sortSel" aria-label="Sort launches">
+        <option value="new">Newest first</option>
+        <option value="grad">Closest to graduation</option>
+        <option value="weth">Most WETH in curve</option>
+      </select>
+      <button type="button" id="refreshBtn">Refresh</button>
+    </div>
+  </div>
+  <p class="hint" id="discoverHint">Reading LaunchCreated events from the last 10,000 blocks…</p>
+  <div class="launches" id="launchGrid"></div>
+
   <div class="grid">
     <!-- CREATE -->
     <section class="card" aria-labelledby="createH">
-      <h2 id="createH">Create a token</h2>
-      <p class="sub">Two transactions: register your Config once (reuse it for every token), then issue the token + bonding curve.</p>
+      <h2 id="createH">Launch a token</h2>
+      <p class="sub">Two transactions. Set up your launchpad config once, then launch as many tokens as you like.</p>
 
       <div class="step">
         <div class="stepnum" id="step1Num">1</div>
@@ -166,8 +181,9 @@
             <option value="10">Template #10 — 2,000,000 supply · graduates at 0.0005 WETH</option>
             <option value="178">Template #178 — 40,000,000 supply · graduates at 0.01 WETH</option>
           </select>
-          <p class="hint">Economics are cloned from the template; partner, leftover and LP-partner recipients are set to your wallet. Both templates are concentrated-graduation with <span class="mono">migrationBaseThreshold = 0</span>.</p>
-          <p class="hint" style="color:var(--warn-ink)">⚠ Ammora calls Config #10 “a test observation, not an automatic replacement” for the quarantined #6. Cloning either template does not by itself prove graduation readiness — verify the derived graduation reserves on your first launch (fill the curve, then migrate) before relying on it.</p>
+          <p class="hint">Partner and creator fees go to your wallet.</p>
+          <details class="tech"><summary>Config details &amp; graduation-readiness notice</summary>
+          <p class="hint" style="color:var(--warn-ink)">Ammora calls Config #10 “a test observation, not an automatic replacement” for the quarantined #6. Cloning either template does not by itself prove graduation readiness — verify the derived graduation reserves on your first launch (fill the curve, then migrate) before relying on it.</p></details>
           <label for="feeSel">Trading fee on the curve</label>
           <select id="feeSel">
             <option value="25">0.25%</option>
@@ -185,6 +201,7 @@
             <button type="button" id="checkConfigBtn" class="fixed">Check</button>
           </div>
           <div id="configInfo" style="margin-top:10px"></div>
+          <div class="plan" id="configPlan"></div>
           <div class="status" id="configStatus" role="status"></div>
         </div>
       </div>
@@ -201,10 +218,11 @@
           <textarea id="tokDesc" maxlength="280" placeholder="What is this token for?"></textarea>
           <label for="tokImage">Image URL (optional)</label>
           <input id="tokImage" placeholder="https://…/logo.png" autocomplete="off" />
-          <p class="hint">Metadata is embedded on-chain as a data URI in the launch transaction — no upload server involved.</p>
+          <p class="hint">Name, description and image are stored on-chain in the launch transaction.</p>
           <div class="row" style="margin-top:14px">
             <button type="button" id="launchBtn" class="teal" disabled>Launch token</button>
           </div>
+          <div class="plan" id="launchPlan"></div>
           <div class="status" id="launchStatus" role="status"></div>
         </div>
       </div>
@@ -212,8 +230,8 @@
 
     <!-- TRADE -->
     <section class="card" aria-labelledby="tradeH">
-      <h2 id="tradeH">Trade a curve</h2>
-      <p class="sub">Pick a launch below, or paste any curve / token address.</p>
+      <h2 id="tradeH">Trade</h2>
+      <p class="sub">Tap a launch card above, or paste any curve / token address.</p>
       <label for="curveInput">Curve or token address</label>
       <div class="row">
         <input id="curveInput" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false" />
@@ -296,13 +314,6 @@
     </section>
   </div>
 
-  <div class="section-head">
-    <h2>Latest launches</h2>
-    <button type="button" id="refreshBtn">Refresh</button>
-  </div>
-  <p class="hint" id="discoverHint">Reading LaunchCreated events from the last 10,000 blocks…</p>
-  <div class="launches" id="launchGrid"></div>
-
   <div class="section-head"><h2>How graduation works</h2></div>
   <div class="how">
     <section class="card"><h3>1 · Bonding curve</h3><p>Buys and sells trade against the ALC curve in WETH. Price rises along the curve segments set by the Config; trading fees split between protocol, creator and partner.</p></section>
@@ -315,16 +326,16 @@
     <div class="kv"><span class="k">ConfigRegistry V4</span><span class="v mono">0x6d043014972b87406C4757a5f2d655A24e0b0aF9</span></div>
     <div class="kv"><span class="k">FeeVault</span><span class="v mono" id="feeVaultAddr">reading from factory…</span></div>
     <div class="kv"><span class="k">WETH</span><span class="v mono">0x4200000000000000000000000000000000000006</span></div>
-    <p>Built with the Ammora SDK deployment catalog (<span class="mono">@ammora-protocol/sdk@0.4.4</span>, auto-route generation) — calldata encodings verified byte-identical to the SDK, and Config cloning, launch and quotes re-simulated on-chain 28 Dec 2026 against SDK 0.4.4 (createConfig clone of templates #10/#178, createLaunch, buy/sell quotes — all passed; manual calldata byte-identical to SDK 0.4.4 encoding). Config #6 is quarantined by Ammora's graduation-readiness notice and is blocked here. Testnet only: GIWA Sepolia ETH, WETH and launched tokens have no monetary value. <a href="https://ammora.org/builders" target="_blank" rel="noopener">Builder program</a> · <a href="https://ammora-docs.vercel.app/guides/launchpad" target="_blank" rel="noopener">Launchpad guide</a> · <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">Explorer</a></p>
+    <p>Built with the Ammora SDK deployment catalog (<span class="mono">@ammora-protocol/sdk@0.4.4</span>, auto-route generation) — calldata encodings verified byte-identical to the SDK, and Config cloning, launch and quotes simulated on-chain before shipping. Config #6 is quarantined by Ammora's graduation-readiness notice and is blocked here. Testnet only: GIWA Sepolia ETH, WETH and launched tokens have no monetary value. <a href="https://ammora.org/builders" target="_blank" rel="noopener">Builder program</a> · <a href="https://ammora-docs.vercel.app/guides/launchpad" target="_blank" rel="noopener">Launchpad guide</a> · <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">Explorer</a></p>
   </footer>
 </div>
 <script>
 "use strict";
-/* ============ Ammora Launchpad — GIWA Sepolia (91342) ============
+/* ============ GIWA PUMP — GIWA Sepolia (91342) ============
    Reads: public JSON-RPC. Writes: the visitor's own wallet (EIP-1193).
-   Contracts: Ammora SDK 0.4.4 pinned deployment catalog (auto-route generation, unchanged from 0.3.9).
-   Encodings verified byte-identical to SDK 0.4.4 (createConfig clone,
-   createLaunch, swapExactInput); simulated on-chain 28 Dec 2026. */
+   Contracts: Ammora SDK 0.4.4 auto-route deployment catalog.
+   Encodings verified byte-identical to the SDK (createConfig clone,
+   createLaunch, swapExactInput) and simulated on-chain 9 Dec 2026. */
 var RPC = "https://sepolia-rpc.giwa.io";
 var EXPLORER = "https://sepolia-explorer.giwa.io";
 var CHAIN_ID = 91342, CHAIN_HEX = "0x164ce";
@@ -591,6 +602,7 @@ function adoptConfig(cfg, mine) {
   $("step1Num").textContent = "✓";
   $("launchBtn").disabled = false;
   showConfig(cfg, mine);
+  if (typeof updatePlans === "function") updatePlans();
 }
 function createMyConfig() {
   if (state.busy) return;
@@ -613,7 +625,7 @@ function createMyConfig() {
         padAddr(state.account) + padUint(BigInt(tpl.segments.length / 3)) +
         tpl.segments.join("");
       return simulate(REGISTRY, data, 0n).then(function () {
-        setStatus("configStatus", "info", "Transaction plan: createConfig on registry " + REGISTRY + " · clone template #" + templateId + " · curve fee " + (Number(feeBps)/100).toFixed(2) + "% · partner/leftover/LP recipients = your wallet · value 0 ETH. Simulation passed — confirm in your wallet only if this plan is correct.");
+        setStatus("configStatus", "info", "Simulation passed.\n" + $("configPlan").textContent + "\nConfirm Config creation in your wallet…");
         return sendTx(REGISTRY, data, 0n);
       }).then(function (hash) {
         setStatus("configStatus", "info", "Config transaction sent: " + hash + "\nWaiting for receipt…");
@@ -699,7 +711,7 @@ function launchToken() {
       padUint(state.configId) + s1 + s2 + s3;
     var fee = state.config ? state.config.poolFee : 0n;
     return simulate(FACTORY, data, fee).then(function () {
-      setStatus("launchStatus", "info", "Transaction plan: createLaunch on factory " + FACTORY + " · Config #" + state.configId + " · token " + name + " ($" + symbol + ") · pool creation fee " + fmtUnits(fee, 18, 6) + " ETH. Simulation passed — confirm in your wallet only if this plan is correct.");
+      setStatus("launchStatus", "info", "Simulation passed.\n" + $("launchPlan").textContent + "\nConfirm the launch in your wallet…");
       return sendTx(FACTORY, data, fee);
     }).then(function (hash) {
       setStatus("launchStatus", "info", "Launch sent: " + hash + "\nWaiting for receipt…");
@@ -1026,6 +1038,30 @@ function parseMetadata(uri) {
   } catch (e) { /* fall through */ }
   return { name: "", symbol: "", image: "" };
 }
+
+function hueOf(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%360;return h;}
+function applyDiscoverTools(){
+  var q=($("searchInput").value||"").toLowerCase().trim();
+  var grid=$("launchGrid"), cards=[].slice.call(grid.children);
+  cards.forEach(function(c){ c.classList.toggle("hidden", !!q && c.dataset.search.indexOf(q)===-1); });
+  var mode=$("sortSel").value;
+  cards.sort(function(a,b){
+    if(mode==="grad") return parseFloat(b.dataset.grad||0)-parseFloat(a.dataset.grad||0);
+    if(mode==="weth") return parseFloat(b.dataset.weth||0)-parseFloat(a.dataset.weth||0);
+    return parseInt(b.dataset.block||0)-parseInt(a.dataset.block||0);
+  });
+  cards.forEach(function(c){ grid.appendChild(c); });
+}
+function updatePlans(){
+  var t=$("templateSel").value, fee=($("feeSel").value/100).toFixed(2);
+  $("configPlan").innerHTML="<b>Transaction plan</b> · createConfig on ConfigRegistry "+shortAddr(REGISTRY)+
+    " · clone template #"+t+" · curve fee "+fee+"% · fee recipients: your wallet · value 0 ETH · simulated before signing";
+  var nm=$("tokName").value.trim()||"your token", sy=($("tokSymbol").value.trim()||"SYM").toUpperCase();
+  var cfg=state.configId!==null?("#"+state.configId):"— create a Config first";
+  var val=state.config&&state.config.poolFee!==0n?fmtUnits(state.config.poolFee,18,6)+" ETH pool fee":"0 ETH";
+  $("launchPlan").innerHTML="<b>Transaction plan</b> · createLaunch on LaunchFactory "+shortAddr(FACTORY)+
+    " · "+nm+" ($"+sy+") · Config "+cfg+" · value "+val+" · simulated before signing";
+}
 function discover() {
   rpc("eth_blockNumber", []).then(function (bnHex) {
     var bn = BigInt(bnHex);
@@ -1037,7 +1073,7 @@ function discover() {
       $("statLaunches").textContent = logs.length.toString();
       var recent = logs.slice(-12).reverse();
       $("discoverHint").textContent = logs.length
-        ? "Newest first, from blocks " + from.toString() + "–" + bn.toString() + ". Tap a launch to trade its curve."
+        ? "From blocks " + from.toString() + "–" + bn.toString() + ". Tap a card to trade."
         : "No launches in the last 10,000 blocks.";
       var grid = $("launchGrid");
       grid.textContent = "";
@@ -1050,27 +1086,41 @@ function discover() {
         var meta = parseMetadata(decString("0x" + ws.slice(3).join("")));
         var card = document.createElement("button");
         card.type = "button"; card.className = "launch";
-        var head = document.createElement("div"); head.className = "lhead";
-        var av = document.createElement("div"); av.className = "avatar";
-        av.textContent = (meta.symbol || meta.name || "?").slice(0, 2).toUpperCase();
-        var titles = document.createElement("div");
+        card.dataset.block = BigInt(log.blockNumber).toString();
+        card.dataset.grad = "0"; card.dataset.weth = "0";
+        card.dataset.search = ((meta.name||"")+" "+(meta.symbol||"")+" "+token+" "+curve).toLowerCase();
+        var hue = hueOf(token);
+        var banner = document.createElement("div"); banner.className = "banner";
+        banner.style.background = "linear-gradient(135deg,hsl("+hue+",72%,34%),hsl("+((hue+70)%360)+",78%,20%))";
+        if (meta.image && /^(https:\/\/|data:image\/)/.test(meta.image)) {
+          var img = document.createElement("img"); img.src = meta.image; img.alt = "";
+          img.loading = "lazy";
+          img.onerror = function () { img.remove(); banner.insertBefore(initials, badge); };
+          banner.appendChild(img);
+        }
+        var initials = document.createElement("div"); initials.className = "initials";
+        initials.textContent = (meta.symbol || meta.name || "?").slice(0, 2).toUpperCase();
+        if (!banner.querySelector("img")) banner.appendChild(initials);
+        var badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "Reading…";
+        banner.appendChild(badge);
+        card.appendChild(banner);
+        var body = document.createElement("div"); body.className = "body";
         var nm = document.createElement("div"); nm.className = "name";
         nm.textContent = meta.name || "Unnamed token";
         var sy = document.createElement("span"); sy.className = "sym";
         sy.textContent = meta.symbol ? " $" + meta.symbol : "";
-        nm.appendChild(sy);
+        nm.appendChild(sy); body.appendChild(nm);
         var mt = document.createElement("div"); mt.className = "meta";
-        mt.textContent = "Config #" + configId.toString() + " · block " +
-          BigInt(log.blockNumber).toString() + " · by " + shortAddr(creator);
-        titles.appendChild(nm); titles.appendChild(mt);
-        head.appendChild(av); head.appendChild(titles);
-        card.appendChild(head);
+        mt.textContent = shortAddr(token) + " · Config #" + configId.toString() +
+          " · by " + shortAddr(creator);
+        body.appendChild(mt);
         var prog = document.createElement("div"); prog.className = "progress";
         var bar = document.createElement("div"); prog.appendChild(bar);
-        card.appendChild(prog);
-        var foot = document.createElement("div"); foot.className = "meta";
+        body.appendChild(prog);
+        var foot = document.createElement("div"); foot.className = "foot";
         foot.textContent = "Reading curve…";
-        card.appendChild(foot);
+        body.appendChild(foot);
+        card.appendChild(body);
         card.addEventListener("click", function () {
           $("curveInput").value = curve;
           loadCurve(curve, false);
@@ -1084,11 +1134,20 @@ function discover() {
         ]).then(function (r) {
           var pct = r[2] > 0n ? Math.min(100, Number(r[1] * 10000n / r[2]) / 100) : 0;
           bar.style.width = pct.toFixed(1) + "%";
-          foot.textContent = (STATUS_LABEL[Number(r[0])] || "Status " + r[0]) +
-            " · " + pct.toFixed(1) + "% to graduation · " +
+          card.dataset.grad = pct.toFixed(2);
+          card.dataset.weth = (Number(r[1]) / 1e18).toString();
+          var st = Number(r[0]);
+          badge.textContent = STATUS_LABEL[st] || "Status " + r[0];
+          badge.className = "badge " + (st === 1 ? "live" : st === 2 ? "ready" : "done");
+          foot.textContent = pct.toFixed(1) + "% to graduation · " +
             fmtUnits(r[1], 18, 6) + " WETH in curve";
-        }).catch(function () { foot.textContent = "Curve state unavailable."; });
+          applyDiscoverTools();
+        }).catch(function () {
+          badge.textContent = "Unavailable";
+          foot.textContent = "Curve state unavailable.";
+        });
       });
+      applyDiscoverTools();
     });
   }).catch(function (e) {
     $("discoverHint").textContent = "Could not read launches from the RPC: " + errText(e);
@@ -1112,6 +1171,14 @@ function init() {
   $("claimWethBtn").addEventListener("click", function () { doClaim("weth"); });
   $("claimTokenBtn").addEventListener("click", function () { doClaim("token"); });
   $("refreshBtn").addEventListener("click", discover);
+  $("searchInput").addEventListener("input", applyDiscoverTools);
+  $("sortSel").addEventListener("change", applyDiscoverTools);
+  $("ctaLaunch").addEventListener("click", function(){ $("createH").scrollIntoView({behavior:"smooth"}); });
+  $("ctaExplore").addEventListener("click", function(){ $("discoverHead").scrollIntoView({behavior:"smooth"}); });
+  ["templateSel","feeSel","tokName","tokSymbol"].forEach(function(id){
+    $(id).addEventListener("input", updatePlans); $(id).addEventListener("change", updatePlans);
+  });
+  updatePlans();
   if (hasWallet() && window.ethereum.on) {
     window.ethereum.on("accountsChanged", function (accs) {
       state.account = accs && accs[0] ? accs[0] : null;

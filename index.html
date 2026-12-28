@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>GIWA PUMP — Token Launchpad on GIWA Sepolia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  button, select, input, a.btn { min-height: 2.5rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#f3f1fb; --surface:#ffffff; --surface2:#ece8fa; --ink:#1a1433; --muted:#5f5784;
+    --border:#ddd5f2; --accent:#6d4aff; --accent-ink:#ffffff; --teal:#079e83;
+    --warn-bg:#fff4e0; --warn-ink:#7a5200; --err-bg:#ffe9e9; --err-ink:#8c1d1d;
+    --ok-bg:#e2f7ef; --ok-ink:#046c55; --chip:#ece8fa;
+    --hero-a:#2a1660; --hero-b:#0b5e52;
+    --shadow:0 10px 30px rgba(42,22,96,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c0918; --surface:#16112c; --surface2:#1f1840; --ink:#f1edff; --muted:#a79fd0;
+      --border:#2c2454; --accent:#8b6fff; --accent-ink:#ffffff; --teal:#2fe8c8;
+      --warn-bg:#3a2c08; --warn-ink:#ffd98a; --err-bg:#3d1414; --err-ink:#ffb3b3;
+      --ok-bg:#0a3329; --ok-ink:#7df0d4; --chip:#1f1840;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+  h1,h2,h3{font-family:"Sora",system-ui,sans-serif;margin:0}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:break-all}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--border);
+    background:var(--surface);color:var(--ink);padding:10px 16px;font-weight:600}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){ button.teal{color:#04241c} }
+  input,select,textarea{font:inherit;width:100%;border:1px solid var(--border);border-radius:12px;
+    background:var(--surface);color:var(--ink);padding:10px 12px}
+  textarea{min-height:64px;resize:vertical}
+  label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
+  .hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+  /* top bar */
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .netchip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--border);
+    border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:600;min-height:2.5rem}
+  .dot{width:9px;height:9px;border-radius:50%;background:#9a93bd;flex:none}
+  .dot.on{background:var(--teal)}
+  .walletbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .bal{font-size:.88rem;color:var(--muted)}
+  .bal b{color:var(--ink)}
+  /* hero */
+  .hero{border-radius:22px;padding:28px 24px;color:#fff;box-shadow:var(--shadow);
+    background:linear-gradient(120deg,var(--hero-a),#4b2ea6 55%,var(--hero-b))}
+  .hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;font-weight:800;max-width:20ch}
+  .hero p{max-width:62ch;color:#e6e0ff;margin:12px 0 0}
+  .hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+  .hstat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px}
+  .hstat .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#cfc6ff}
+  .hstat .v{font-family:"Sora",sans-serif;font-size:1.35rem;font-weight:700;margin-top:2px}
+  .hstat .s{font-size:.8rem;color:#e6e0ff}
+  /* layout */
+  .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+  @media (min-width:920px){ .grid{grid-template-columns:1.05fr .95fr;align-items:start} }
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+  .card h2{font-size:1.25rem;font-weight:700}
+  .card .sub{color:var(--muted);font-size:.92rem;margin:6px 0 0}
+  .step{display:flex;gap:12px;margin-top:20px}
+  .stepnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;margin-top:2px}
+  .stepnum.done{background:var(--teal)}
+  .stepbody{flex:1;min-width:0}
+  .stepbody h3{font-size:1rem;font-weight:700}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row > *{flex:1 1 auto}
+  .row .fixed{flex:0 0 auto}
+  .kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:.92rem}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-weight:600;text-align:right}
+  .status{border-radius:14px;padding:12px 14px;font-size:.9rem;margin-top:14px;display:none;white-space:pre-wrap;word-break:break-word}
+  .status.show{display:block}
+  .status.info{background:var(--chip);color:var(--ink)}
+  .status.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .status.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .status.err{background:var(--err-bg);color:var(--err-ink)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .seg button{padding:12px}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:700;background:var(--chip);color:var(--ink)}
+  .badge.live{background:var(--ok-bg);color:var(--ok-ink)}
+  .badge.ready{background:var(--warn-bg);color:var(--warn-ink)}
+  .badge.done{background:var(--surface2);color:var(--muted)}
+  .progress{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:8px}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));width:0%}
+  /* discover */
+  .launches{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media (min-width:640px){ .launches{grid-template-columns:1fr 1fr} }
+  @media (min-width:1020px){ .launches{grid-template-columns:1fr 1fr 1fr} }
+  .launch{text-align:left;width:100%;padding:16px;border-radius:18px;background:var(--surface)}
+  .launch:hover{border-color:var(--accent)}
+  .launch .name{font-family:"Sora",sans-serif;font-weight:700;font-size:1.05rem}
+  .launch .sym{color:var(--accent);font-weight:700}
+  .launch .meta{font-size:.82rem;color:var(--muted);margin-top:6px}
+  .avatar{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:"Sora",sans-serif;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--teal))}
+  .lhead{display:flex;gap:12px;align-items:center}
+  .section-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:26px}
+  .section-head h2{font-size:1.3rem}
+  .how{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media (min-width:820px){ .how{grid-template-columns:1fr 1fr 1fr} }
+  .how .card{padding:18px}
+  .how h3{font-size:1rem;margin-bottom:6px}
+  .how p{margin:0;color:var(--muted);font-size:.92rem}
+  footer{margin-top:30px;color:var(--muted);font-size:.85rem}
+  footer .kv .v{font-weight:500}
+  .checkline{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.9rem}
+  .checkline input{width:22px;height:22px;flex:none;margin-top:1px}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="netchip"><span class="dot" id="netDot"></span><span id="netLabel">GIWA Sepolia · chain 91342</span></span>
+    <div class="walletbox">
+      <span class="bal hidden" id="balBox"><b id="balEth">—</b> ETH · <b id="balWeth">—</b> WETH</span>
+      <button type="button" id="wrapBtn" class="hidden">Wrap ETH → WETH</button>
+      <button type="button" id="connectBtn" class="primary">Connect wallet</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <h1>GIWA PUMP — launch a token on GIWA Sepolia</h1>
+    <p>Create your own launchpad Config, issue a token on an Ammora ALC bonding curve, trade it before graduation, then migrate it into on-chain ARL liquidity. Every write is simulated with <span class="mono">eth_call</span> before your wallet is asked to sign.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="k">Configs registered</div><div class="v" id="statConfigs">—</div><div class="s">on the V4 registry</div></div>
+      <div class="hstat"><div class="k">Launches · last 10k blocks</div><div class="v" id="statLaunches">—</div><div class="s">from LaunchFactory events</div></div>
+      <div class="hstat"><div class="k">Quote asset</div><div class="v">WETH</div><div class="s">gas is paid in native ETH</div></div>
+      <div class="hstat"><div class="k">Graduation</div><div class="v">ALC → ARL</div><div class="s">concentrated pool migration</div></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- CREATE -->
+    <section class="card" aria-labelledby="createH">
+      <h2 id="createH">Create a token</h2>
+      <p class="sub">Two transactions: register your Config once (reuse it for every token), then issue the token + bonding curve.</p>
+
+      <div class="step">
+        <div class="stepnum" id="step1Num">1</div>
+        <div class="stepbody">
+          <h3>Your launchpad Config</h3>
+          <label for="templateSel">Curve template to clone</label>
+          <select id="templateSel">
+            <option value="10">Template #10 — 2,000,000 supply · graduates at 0.0005 WETH</option>
+            <option value="178">Template #178 — 40,000,000 supply · graduates at 0.01 WETH</option>
+          </select>
+          <p class="hint">Economics are cloned from the template; partner, leftover and LP-partner recipients are set to your wallet. Both templates are concentrated-graduation with <span class="mono">migrationBaseThreshold = 0</span>.</p>
+          <p class="hint" style="color:var(--warn-ink)">⚠ Ammora calls Config #10 “a test observation, not an automatic replacement” for the quarantined #6. Cloning either template does not by itself prove graduation readiness — verify the derived graduation reserves on your first launch (fill the curve, then migrate) before relying on it.</p>
+          <label for="feeSel">Trading fee on the curve</label>
+          <select id="feeSel">
+            <option value="25">0.25%</option>
+            <option value="50">0.50%</option>
+            <option value="100">1.00%</option>
+            <option value="125" selected>1.25% (template default)</option>
+            <option value="200">2.00%</option>
+          </select>
+          <div class="row" style="margin-top:14px">
+            <button type="button" id="createConfigBtn" class="primary">Create my Config</button>
+          </div>
+          <label for="configIdInput">…or use an existing Config ID</label>
+          <div class="row">
+            <input id="configIdInput" inputmode="numeric" placeholder="e.g. 10" autocomplete="off" />
+            <button type="button" id="checkConfigBtn" class="fixed">Check</button>
+          </div>
+          <div id="configInfo" style="margin-top:10px"></div>
+          <div class="status" id="configStatus" role="status"></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="stepnum" id="step2Num">2</div>
+        <div class="stepbody">
+          <h3>Token details</h3>
+          <label for="tokName">Name</label>
+          <input id="tokName" maxlength="48" placeholder="e.g. Exrazor Token" autocomplete="off" />
+          <label for="tokSymbol">Symbol</label>
+          <input id="tokSymbol" maxlength="12" placeholder="e.g. EXR" autocomplete="off" />
+          <label for="tokDesc">Description (optional)</label>
+          <textarea id="tokDesc" maxlength="280" placeholder="What is this token for?"></textarea>
+          <label for="tokImage">Image URL (optional)</label>
+          <input id="tokImage" placeholder="https://…/logo.png" autocomplete="off" />
+          <p class="hint">Metadata is embedded on-chain as a data URI in the launch transaction — no upload server involved.</p>
+          <div class="row" style="margin-top:14px">
+            <button type="button" id="launchBtn" class="teal" disabled>Launch token</button>
+          </div>
+          <div class="status" id="launchStatus" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRADE -->
+    <section class="card" aria-labelledby="tradeH">
+      <h2 id="tradeH">Trade a curve</h2>
+      <p class="sub">Pick a launch below, or paste any curve / token address.</p>
+      <label for="curveInput">Curve or token address</label>
+      <div class="row">
+        <input id="curveInput" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false" />
+        <button type="button" id="loadCurveBtn" class="fixed">Load</button>
+      </div>
+      <div class="status" id="tradeStatus" role="status"></div>
+
+      <div id="curvePanel" class="hidden">
+        <div class="lhead" style="margin-top:18px">
+          <div class="avatar" id="curveAvatar">?</div>
+          <div style="min-width:0">
+            <div style="font-family:Sora,sans-serif;font-weight:700;font-size:1.15rem">
+              <span id="curveName">—</span> <span style="color:var(--accent)" id="curveSymbol"></span>
+            </div>
+            <span class="badge" id="curveStatusBadge">—</span>
+            <span class="badge" id="curveConfigBadge">Config —</span>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="kv"><span class="k">Price</span><span class="v" id="curvePrice">—</span></div>
+          <div class="kv"><span class="k">Curve reserves</span><span class="v" id="curveReserves">—</span></div>
+          <div class="kv"><span class="k">Trading fee</span><span class="v" id="curveFee">—</span></div>
+          <div class="kv"><span class="k">Creator</span><span class="v mono" id="curveCreator">—</span></div>
+          <div class="kv"><span class="k">Token</span><span class="v mono" id="curveToken">—</span></div>
+          <div class="kv"><span class="k">Curve</span><span class="v mono" id="curveAddr">—</span></div>
+          <div class="kv hidden" id="poolRow"><span class="k">Graduated pool</span><span class="v mono" id="curvePool">—</span></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="row" style="justify-content:space-between">
+            <span style="font-size:.88rem;color:var(--muted)">Graduation progress</span>
+            <b id="gradPct" style="font-size:.88rem">—</b>
+          </div>
+          <div class="progress"><div id="gradBar"></div></div>
+          <p class="hint" id="gradHint"></p>
+        </div>
+
+        <div id="swapBox">
+          <div class="seg" role="group" aria-label="Trade direction">
+            <button type="button" id="buyTab" aria-pressed="true">Buy</button>
+            <button type="button" id="sellTab" aria-pressed="false">Sell</button>
+          </div>
+          <label for="amtIn" id="amtLabel">You pay (WETH)</label>
+          <input id="amtIn" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+          <p class="hint" id="amtBal"></p>
+          <div style="margin-top:10px">
+            <div class="kv"><span class="k">You receive ≈</span><span class="v" id="quoteOut">—</span></div>
+            <div class="kv"><span class="k">Fee</span><span class="v" id="quoteFee">—</span></div>
+            <div class="kv"><span class="k">Minimum received</span><span class="v" id="quoteMin">—</span></div>
+          </div>
+          <label for="slipSel">Slippage tolerance</label>
+          <select id="slipSel">
+            <option value="50">0.5%</option>
+            <option value="100" selected>1%</option>
+            <option value="300">3%</option>
+          </select>
+          <label class="checkline hidden" id="partialLine">
+            <input type="checkbox" id="partialOk" />
+            <span id="partialText">This buy reaches the graduation boundary — only part of the input will be consumed and the rest stays in my wallet.</span>
+          </label>
+          <div class="row" style="margin-top:16px">
+            <button type="button" id="swapBtn" class="primary" disabled>Enter an amount</button>
+          </div>
+        </div>
+
+        <div class="row hidden" id="migrateRow" style="margin-top:16px">
+          <button type="button" id="migrateBtn" class="teal">Migrate to ARL pool</button>
+        </div>
+
+        <div id="feeBox" style="margin-top:20px">
+          <h3 style="font-size:1rem">Your launch fees</h3>
+          <div class="kv"><span class="k">Claimable WETH</span><span class="v" id="claimWeth">—</span></div>
+          <div class="kv"><span class="k">Claimable <span id="claimSym">token</span></span><span class="v" id="claimToken">—</span></div>
+          <div class="row" style="margin-top:10px">
+            <button type="button" id="claimWethBtn" disabled>Claim WETH fees</button>
+            <button type="button" id="claimTokenBtn" disabled>Claim token fees</button>
+          </div>
+          <p class="hint">Creator and partner entitlements accrue in the FeeVault; each wallet claims its own.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="section-head">
+    <h2>Latest launches</h2>
+    <button type="button" id="refreshBtn">Refresh</button>
+  </div>
+  <p class="hint" id="discoverHint">Reading LaunchCreated events from the last 10,000 blocks…</p>
+  <div class="launches" id="launchGrid"></div>
+
+  <div class="section-head"><h2>How graduation works</h2></div>
+  <div class="how">
+    <section class="card"><h3>1 · Bonding curve</h3><p>Buys and sells trade against the ALC curve in WETH. Price rises along the curve segments set by the Config; trading fees split between protocol, creator and partner.</p></section>
+    <section class="card"><h3>2 · Ready to migrate</h3><p>When the quote reserve reaches the Config threshold, the final buy fills the curve and it flips to ReadyToMigrate. Unused input from that buy simply stays in the buyer's wallet.</p></section>
+    <section class="card"><h3>3 · ARL pool</h3><p>A separate permissionless <span class="mono">migrate()</span> creates the concentrated ARL pool with the Config's LP allocation. Trading then continues on the pool, not the curve.</p></section>
+  </div>
+
+  <footer>
+    <div class="kv"><span class="k">LaunchFactory V4</span><span class="v mono">0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA</span></div>
+    <div class="kv"><span class="k">ConfigRegistry V4</span><span class="v mono">0x6d043014972b87406C4757a5f2d655A24e0b0aF9</span></div>
+    <div class="kv"><span class="k">FeeVault</span><span class="v mono" id="feeVaultAddr">reading from factory…</span></div>
+    <div class="kv"><span class="k">WETH</span><span class="v mono">0x4200000000000000000000000000000000000006</span></div>
+    <p>Built with the Ammora SDK deployment catalog (<span class="mono">@ammora-protocol/sdk@0.3.9</span>, auto-route generation) — calldata encodings verified byte-identical to the SDK, and Config cloning, launch and quotes simulated on-chain before shipping. Config #6 is quarantined by Ammora's graduation-readiness notice and is blocked here. Testnet only: GIWA Sepolia ETH, WETH and launched tokens have no monetary value. <a href="https://ammora.org/builders" target="_blank" rel="noopener">Builder program</a> · <a href="https://ammora-docs.vercel.app/guides/launchpad" target="_blank" rel="noopener">Launchpad guide</a> · <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">Explorer</a></p>
+  </footer>
+</div>
+<script>
+"use strict";
+/* ============ Ammora Launchpad — GIWA Sepolia (91342) ============
+   Reads: public JSON-RPC. Writes: the visitor's own wallet (EIP-1193).
+   Contracts: Ammora SDK 0.3.9 auto-route deployment catalog.
+   Encodings verified byte-identical to the SDK (createConfig clone,
+   createLaunch, swapExactInput) and simulated on-chain 9 Dec 2026. */
+var RPC = "https://sepolia-rpc.giwa.io";
+var EXPLORER = "https://sepolia-explorer.giwa.io";
+var CHAIN_ID = 91342, CHAIN_HEX = "0x164ce";
+var FACTORY  = "0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA";
+var REGISTRY = "0x6d043014972b87406C4757a5f2d655A24e0b0aF9";
+var WETH     = "0x4200000000000000000000000000000000000006";
+var ZERO     = "0x0000000000000000000000000000000000000000";
+var BLOCKED_CONFIG = 6n; /* quarantined by Ammora readiness notice */
+var SEL = {
+  /* registry */
+  get: "0x9507d39a", getCurve: "0x5c9b035d", enabled: "0x76e5c0de",
+  nextConfigId: "0x99d726c7", createConfig: "0x99da4ed4",
+  /* factory */
+  createLaunch: "0xc0c10d20", curveForToken: "0x8580756c",
+  tokenForCurve: "0x4c1c1c6e", feeVault: "0x478222c2",
+  /* curve */
+  quoteExactInput: "0xbf211f34", swapExactInput: "0xe955c786", migrate: "0x8fd3ab80",
+  status: "0x200d2ed2", baseToken: "0xc55dae63", quoteToken: "0x217a4b70",
+  creator: "0x02d05d3f", configId: "0xb564eb27", baseReserve: "0xdfdf2a72",
+  quoteReserve: "0x9da771f4", migQuote: "0x99d57f8b", migBase: "0xf77cbb56",
+  canonicalPool: "0x3cee0be3", currentFeeBps: "0x975f8f46",
+  /* erc20 + weth + feevault */
+  name: "0x06fdde03", symbol: "0x95d89b41", decimals: "0x313ce567",
+  totalSupply: "0x18160ddd", balanceOf: "0x70a08231",
+  allowance: "0xdd62ed3e", approve: "0x095ea7b3", deposit: "0xd0e30db0",
+  claimable: "0xd4570c1c", claimFor: "0x6bf9b731"
+};
+var TOPIC_LAUNCH = "0x0d8c51804d67b6aa256e855176d3b6f5d0cc3657138b63947cc9eb5a1908d00a";
+var TOPIC_CONFIG = "0x7a77d182539e5b6dc2b7747f515bb27ebfba5622eda1fafc68e9e06aa092133d";
+/* Config tuple word indices (63 static words, verified against SDK ABI) */
+var W = { quote:0, partner:1, poolFee:2, supply:3, decimals:4, cliffFee:6,
+          creatorShare:7, migQuote:26, migBase:27, leftover:28, migMode:34, liqPartner:38 };
+
+var $ = function (id) { return document.getElementById(id); };
+var state = {
+  account: null, ethBal: null, wethBal: null, feeVault: null,
+  configId: null, config: null, busy: false,
+  curve: null, dir: "buy", quote: null, quoteTimer: null
+};
+
+/* ---------- encoding / formatting helpers ---------- */
+function padAddr(a) { return a.toLowerCase().replace("0x", "").padStart(64, "0"); }
+function padUint(n) { return n.toString(16).padStart(64, "0"); }
+function words(hex) {
+  var out = [], s = hex.replace(/^0x/, "");
+  for (var i = 0; i + 64 <= s.length; i += 64) out.push(s.slice(i, i + 64));
+  return out;
+}
+function wordUint(w) { return BigInt("0x" + w); }
+function wordAddr(w) { return "0x" + w.slice(24); }
+function parseAmt(str, dec) {
+  if (!str) return null;
+  str = String(str).trim().replace(",", ".");
+  if (!/^\d*(\.\d*)?$/.test(str) || str === "." || str === "") return null;
+  var parts = str.split("."), whole = parts[0] || "0", frac = parts[1] || "";
+  if (frac.length > dec) frac = frac.slice(0, dec);
+  frac = frac.padEnd(dec, "0");
+  return BigInt(whole) * (10n ** BigInt(dec)) + BigInt(frac || "0");
+}
+function fmtUnits(v, dec, maxFrac) {
+  if (v === null || v === undefined) return "—";
+  var neg = v < 0n; if (neg) v = -v;
+  var base = 10n ** BigInt(dec);
+  var whole = v / base, frac = (v % base).toString().padStart(dec, "0");
+  if (maxFrac !== undefined) frac = frac.slice(0, maxFrac);
+  frac = frac.replace(/0+$/, "");
+  var w = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "-" : "") + w + (frac ? "." + frac : "");
+}
+function shortAddr(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
+function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || ""); }
+function encString(s) {
+  var bytes = new TextEncoder().encode(s);
+  var hex = "";
+  bytes.forEach(function (b) { hex += b.toString(16).padStart(2, "0"); });
+  var pad = (32 - (bytes.length % 32)) % 32;
+  return padUint(BigInt(bytes.length)) + hex + "0".repeat(pad * 2);
+}
+function decString(hex) {
+  var ws = words(hex);
+  if (ws.length < 2) return "";
+  var len = Number(wordUint(ws[1]));
+  var data = hex.replace(/^0x/, "").slice(128, 128 + len * 2);
+  var bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) bytes[i] = parseInt(data.slice(i * 2, i * 2 + 2), 16);
+  return new TextDecoder().decode(bytes);
+}
+function setStatus(id, kind, msg) {
+  var el = $(id);
+  el.className = "status show " + kind;
+  el.textContent = msg;
+}
+function clearStatus(id) { $(id).className = "status"; $(id).textContent = ""; }
+function txLink(hash) { return EXPLORER + "/tx/" + hash; }
+function addrLink(a) { return EXPLORER + "/address/" + a; }
+
+/* ---------- RPC ---------- */
+var rpcId = 1;
+function rpcFetch(method, params) {
+  return fetch(RPC, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method: method, params: params })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.error) throw new Error(j.error.message || "RPC error");
+    return j.result;
+  });
+}
+function rpc(method, params) {
+  return rpcFetch(method, params).catch(function (e) {
+    if (hasWallet() && state.account) {
+      return window.ethereum.request({ method: method, params: params });
+    }
+    throw e;
+  });
+}
+function ethCall(to, data, from, value) {
+  var tx = { to: to, data: data };
+  if (from) tx.from = from;
+  if (value !== undefined && value !== null) tx.value = "0x" + value.toString(16);
+  return rpc("eth_call", [tx, "latest"]);
+}
+function callUint(to, data) {
+  return ethCall(to, data).then(function (r) { return BigInt(r); });
+}
+function callAddr(to, data) {
+  return ethCall(to, data).then(function (r) { return wordAddr(words(r)[0]); });
+}
+
+/* ---------- wallet ---------- */
+function hasWallet() { return typeof window.ethereum !== "undefined"; }
+function ensureChain() {
+  return window.ethereum.request({ method: "eth_chainId" }).then(function (cid) {
+    if (parseInt(cid, 16) === CHAIN_ID) return true;
+    return window.ethereum.request({
+      method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }]
+    }).catch(function (e) {
+      if (e && e.code === 4902) {
+        return window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: CHAIN_HEX, chainName: "GIWA Sepolia",
+            nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+            rpcUrls: [RPC], blockExplorerUrls: [EXPLORER]
+          }]
+        });
+      }
+      throw e;
+    }).then(function () { return true; });
+  });
+}
+function connect() {
+  if (!hasWallet()) {
+    setStatus("configStatus", "warn",
+      "No injected wallet found. Open this page in a wallet browser (e.g. Mises or MetaMask mobile) on GIWA Sepolia to create and trade. Browsing launches works without a wallet.");
+    return Promise.resolve(null);
+  }
+  return window.ethereum.request({ method: "eth_requestAccounts" }).then(function (accs) {
+    state.account = accs[0];
+    return ensureChain();
+  }).then(function () {
+    $("connectBtn").textContent = shortAddr(state.account);
+    $("netDot").className = "dot on";
+    $("balBox").classList.remove("hidden");
+    $("wrapBtn").classList.remove("hidden");
+    return refreshBalances();
+  }).then(function () {
+    if (state.curve) loadCurve(state.curve.addr, true);
+    return state.account;
+  }).catch(function (e) {
+    setStatus("configStatus", "err", "Wallet connection failed: " + (e.message || e));
+    return null;
+  });
+}
+function refreshBalances() {
+  if (!state.account) return Promise.resolve();
+  return Promise.all([
+    rpc("eth_getBalance", [state.account, "latest"]),
+    ethCall(WETH, SEL.balanceOf + padAddr(state.account)).catch(function () { return null; })
+  ]).then(function (r) {
+    state.ethBal = BigInt(r[0]);
+    state.wethBal = r[1] ? BigInt(r[1]) : null;
+    $("balEth").textContent = fmtUnits(state.ethBal, 18, 5);
+    $("balWeth").textContent = state.wethBal === null ? "—" : fmtUnits(state.wethBal, 18, 5);
+    updateAmtHint();
+  }).catch(function () { /* balances are best-effort */ });
+}
+function sendTx(to, data, value) {
+  var tx = { from: state.account, to: to, data: data };
+  if (value !== undefined && value !== null && value > 0n) tx.value = "0x" + value.toString(16);
+  return ensureChain().then(function () {
+    return window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
+  });
+}
+function waitReceipt(hash) {
+  var tries = 0;
+  function poll() {
+    return rpc("eth_getTransactionReceipt", [hash]).then(function (r) {
+      if (r) {
+        if (r.status !== "0x1") throw new Error("Transaction reverted on-chain: " + hash);
+        return r;
+      }
+      if (++tries > 90) throw new Error("Timed out waiting for receipt " + hash + " — check the explorer before resending.");
+      return new Promise(function (res) { setTimeout(res, 2000); }).then(poll);
+    });
+  }
+  return poll();
+}
+function simulate(to, data, value) {
+  return ethCall(to, data, state.account, value || 0n);
+}
+function errText(e) {
+  var m = (e && (e.shortMessage || e.message)) || String(e);
+  if (/user rejected|denied/i.test(m)) return "Rejected in wallet.";
+  return m.length > 300 ? m.slice(0, 300) + "…" : m;
+}
+
+/* ---------- Config ---------- */
+function readConfig(id) {
+  return Promise.all([
+    ethCall(REGISTRY, SEL.get + padUint(id)),
+    ethCall(REGISTRY, SEL.enabled + padUint(id)),
+    ethCall(REGISTRY, SEL.getCurve + padUint(id))
+  ]).then(function (r) {
+    var ws = words(r[0]);
+    if (ws.length !== 63) throw new Error("Unexpected Config shape (" + ws.length + " words).");
+    var cw = words(r[2]);
+    var segCount = Number(wordUint(cw[1]));
+    return {
+      id: id, words: ws, enabled: wordUint(words(r[1])[0]) !== 0n,
+      segments: cw.slice(2, 2 + segCount * 3),
+      quote: wordAddr(ws[W.quote]), partner: wordAddr(ws[W.partner]),
+      poolFee: wordUint(ws[W.poolFee]), supply: wordUint(ws[W.supply]),
+      decimals: Number(wordUint(ws[W.decimals])),
+      cliffFee: Number(wordUint(ws[W.cliffFee])),
+      creatorShare: Number(wordUint(ws[W.creatorShare])),
+      migQuote: wordUint(ws[W.migQuote]), migBase: wordUint(ws[W.migBase]),
+      migMode: Number(wordUint(ws[W.migMode]))
+    };
+  });
+}
+function showConfig(cfg, mine) {
+  var box = $("configInfo");
+  box.textContent = "";
+  var rows = [
+    ["Config ID", "#" + cfg.id.toString() + (cfg.enabled ? "" : " (disabled)")],
+    ["Supply", fmtUnits(cfg.supply, cfg.decimals, 0) + " tokens · " + cfg.decimals + " decimals"],
+    ["Graduates at", fmtUnits(cfg.migQuote, 18, 6) + " WETH quote reserve"],
+    ["Curve fee", (cfg.cliffFee / 100).toFixed(2) + "% · creator share " + (cfg.creatorShare / 100).toFixed(0) + "% of non-protocol"],
+    ["Migration", cfg.migMode === 0 ? "Concentrated ARL" : "Compounding ARL"],
+    ["Pool creation fee", cfg.poolFee === 0n ? "0 ETH" : fmtUnits(cfg.poolFee, 18, 6) + " ETH"],
+    ["Partner recipient", shortAddr(cfg.partner) + (mine ? " (you)" : "")]
+  ];
+  rows.forEach(function (r) {
+    var d = document.createElement("div"); d.className = "kv";
+    var k = document.createElement("span"); k.className = "k"; k.textContent = r[0];
+    var v = document.createElement("span"); v.className = "v"; v.textContent = r[1];
+    d.appendChild(k); d.appendChild(v); box.appendChild(d);
+  });
+}
+function adoptConfig(cfg, mine) {
+  state.configId = cfg.id; state.config = cfg;
+  $("configIdInput").value = cfg.id.toString();
+  $("step1Num").className = "stepnum done";
+  $("step1Num").textContent = "✓";
+  $("launchBtn").disabled = false;
+  showConfig(cfg, mine);
+}
+function createMyConfig() {
+  if (state.busy) return;
+  var templateId = BigInt($("templateSel").value);
+  var feeBps = BigInt($("feeSel").value);
+  var ready = state.account ? Promise.resolve(state.account) : connect();
+  ready.then(function (acct) {
+    if (!acct) return;
+    state.busy = true;
+    $("createConfigBtn").disabled = true;
+    setStatus("configStatus", "info", "Reading template #" + templateId + " and simulating your Config…");
+    return readConfig(templateId).then(function (tpl) {
+      var ws = tpl.words.slice();
+      ws[W.partner] = padAddr(state.account);
+      ws[W.leftover] = padAddr(state.account);
+      ws[W.liqPartner] = padAddr(state.account);
+      ws[W.cliffFee] = padUint(feeBps);
+      var offset = (63 + 1 + 1) * 32;
+      var data = SEL.createConfig + ws.join("") + padUint(BigInt(offset)) +
+        padAddr(state.account) + padUint(BigInt(tpl.segments.length / 3)) +
+        tpl.segments.join("");
+      return simulate(REGISTRY, data, 0n).then(function () {
+        setStatus("configStatus", "info", "Simulation passed. Confirm Config creation in your wallet…");
+        return sendTx(REGISTRY, data, 0n);
+      }).then(function (hash) {
+        setStatus("configStatus", "info", "Config transaction sent: " + hash + "\nWaiting for receipt…");
+        return waitReceipt(hash);
+      }).then(function (receipt) {
+        var log = (receipt.logs || []).filter(function (l) {
+          return l.address.toLowerCase() === REGISTRY.toLowerCase() &&
+            l.topics && l.topics[0] === TOPIC_CONFIG;
+        })[0];
+        if (!log) throw new Error("Config created but ID not found in receipt — check the explorer: " + txLink(receipt.transactionHash));
+        var newId = BigInt(log.topics[1]);
+        return readConfig(newId).then(function (cfg) {
+          adoptConfig(cfg, true);
+          setStatus("configStatus", "ok",
+            "Your Config #" + newId + " is registered and reusable for every token you launch here.\nTx: " + txLink(receipt.transactionHash));
+        });
+      });
+    });
+  }).catch(function (e) {
+    setStatus("configStatus", "err", "Config creation failed: " + errText(e));
+  }).then(function () {
+    state.busy = false;
+    $("createConfigBtn").disabled = false;
+  });
+}
+function checkExistingConfig() {
+  var raw = $("configIdInput").value.trim();
+  if (!/^\d+$/.test(raw)) {
+    setStatus("configStatus", "warn", "Enter a numeric Config ID.");
+    return;
+  }
+  var id = BigInt(raw);
+  if (id === BLOCKED_CONFIG) {
+    setStatus("configStatus", "err",
+      "Config #6 is quarantined by Ammora's graduation-readiness notice (it can sell all base inventory and fail migration). It is blocked here — create your own Config instead.");
+    return;
+  }
+  setStatus("configStatus", "info", "Reading Config #" + id + "…");
+  readConfig(id).then(function (cfg) {
+    if (!cfg.enabled) {
+      showConfig(cfg, false);
+      setStatus("configStatus", "warn", "Config #" + id + " is disabled — launches against it will revert. Create your own Config instead.");
+      return;
+    }
+    var mine = state.account && cfg.partner.toLowerCase() === state.account.toLowerCase();
+    adoptConfig(cfg, mine);
+    var extra = cfg.migBase !== 0n
+      ? "\nNote: migrationBaseThreshold is non-zero on this Config — verify graduation reserves before relying on migration."
+      : "";
+    setStatus("configStatus", "ok", "Config #" + id + " loaded. Partner fees go to " + cfg.partner + "." + extra);
+  }).catch(function (e) {
+    setStatus("configStatus", "err", "Could not read Config #" + id + ": " + errText(e));
+  });
+}
+
+/* ---------- Launch ---------- */
+function launchToken() {
+  if (state.busy || state.configId === null) return;
+  var name = $("tokName").value.trim();
+  var symbol = $("tokSymbol").value.trim().toUpperCase();
+  if (!name || !symbol) {
+    setStatus("launchStatus", "warn", "Give the token a name and a symbol first.");
+    return;
+  }
+  var meta = { name: name, symbol: symbol, launchpad: "GIWA PUMP" };
+  var desc = $("tokDesc").value.trim();
+  var image = $("tokImage").value.trim();
+  if (desc) meta.description = desc;
+  if (image) meta.image = image;
+  var metadataURI = "data:application/json," + encodeURIComponent(JSON.stringify(meta));
+  var ready = state.account ? Promise.resolve(state.account) : connect();
+  ready.then(function (acct) {
+    if (!acct) return;
+    state.busy = true;
+    $("launchBtn").disabled = true;
+    setStatus("launchStatus", "info", "Simulating launch against Config #" + state.configId + "…");
+    var head = 4 * 32;
+    var s1 = encString(name), s2 = encString(symbol), s3 = encString(metadataURI);
+    var data = SEL.createLaunch +
+      padUint(BigInt(head)) +
+      padUint(BigInt(head + s1.length / 2)) +
+      padUint(BigInt(head + s1.length / 2 + s2.length / 2)) +
+      padUint(state.configId) + s1 + s2 + s3;
+    var fee = state.config ? state.config.poolFee : 0n;
+    return simulate(FACTORY, data, fee).then(function () {
+      setStatus("launchStatus", "info", "Simulation passed. Confirm the launch in your wallet…");
+      return sendTx(FACTORY, data, fee);
+    }).then(function (hash) {
+      setStatus("launchStatus", "info", "Launch sent: " + hash + "\nWaiting for receipt…");
+      return waitReceipt(hash);
+    }).then(function (receipt) {
+      var log = (receipt.logs || []).filter(function (l) {
+        return l.address.toLowerCase() === FACTORY.toLowerCase() &&
+          l.topics && l.topics[0] === TOPIC_LAUNCH;
+      })[0];
+      if (!log) throw new Error("Launch confirmed but token/curve not found in receipt — check the explorer: " + txLink(receipt.transactionHash));
+      var token = wordAddr(log.topics[1].slice(2));
+      var curve = wordAddr(log.topics[2].slice(2));
+      setStatus("launchStatus", "ok",
+        name + " ($" + symbol + ") is live on its bonding curve.\nToken: " + token + "\nCurve: " + curve + "\nTx: " + txLink(receipt.transactionHash) + "\nBuy the first tokens in the Trade panel — buys use WETH, so wrap ETH first if needed.");
+      $("curveInput").value = curve;
+      loadCurve(curve, false);
+      refreshBalances();
+      discover();
+    });
+  }).catch(function (e) {
+    setStatus("launchStatus", "err", "Launch failed: " + errText(e));
+  }).then(function () {
+    state.busy = false;
+    $("launchBtn").disabled = state.configId === null;
+  });
+}
+</script>
+<script>
+"use strict";
+/* ---------- Curve / trading ---------- */
+var STATUS_LABEL = ["Uninitialized", "Active", "Ready to migrate", "Migrated"];
+function loadCurve(input, quiet) {
+  if (!isAddr(input)) {
+    if (!quiet) setStatus("tradeStatus", "warn", "Paste a valid 0x address (curve or token).");
+    return Promise.resolve();
+  }
+  if (!quiet) setStatus("tradeStatus", "info", "Reading curve state…");
+  return callAddr(FACTORY, SEL.tokenForCurve + padAddr(input)).then(function (token) {
+    if (token !== ZERO) return { curve: input, token: token };
+    return callAddr(FACTORY, SEL.curveForToken + padAddr(input)).then(function (curve) {
+      if (curve === ZERO) throw new Error("That address is neither a launch curve nor a launched token on this factory.");
+      return { curve: curve, token: input };
+    });
+  }).then(function (pair) {
+    var c = pair.curve, t = pair.token;
+    return Promise.all([
+      callUint(c, SEL.status), callUint(c, SEL.configId),
+      callAddr(c, SEL.creator), callUint(c, SEL.baseReserve),
+      callUint(c, SEL.quoteReserve), callUint(c, SEL.migQuote),
+      callUint(c, SEL.currentFeeBps), callAddr(c, SEL.canonicalPool),
+      ethCall(t, SEL.name).then(decString).catch(function () { return "Token"; }),
+      ethCall(t, SEL.symbol).then(decString).catch(function () { return ""; }),
+      callUint(t, SEL.decimals).catch(function () { return 9n; }),
+      ethCall(c, SEL.quoteExactInput + padUint(1000000000000000n) + padUint(0n))
+        .then(function (r) { return wordUint(words(r)[1]); }).catch(function () { return null; })
+    ]).then(function (r) {
+      state.curve = {
+        addr: c, token: t, status: Number(r[0]), configId: r[1],
+        creator: r[2], baseReserve: r[3], quoteReserve: r[4],
+        migQuote: r[5], feeBps: Number(r[6]), pool: r[7],
+        name: r[8], symbol: r[9], decimals: Number(r[10]),
+        priceOutPerMilliWeth: r[11],
+        tokenBal: null, claimWeth: null, claimToken: null
+      };
+      renderCurve();
+      clearStatus("tradeStatus");
+      return refreshCurveAccount();
+    });
+  }).catch(function (e) {
+    if (!quiet) setStatus("tradeStatus", "err", "Could not load curve: " + errText(e));
+  });
+}
+function renderCurve() {
+  var c = state.curve;
+  if (!c) return;
+  $("curvePanel").classList.remove("hidden");
+  $("curveAvatar").textContent = (c.symbol || c.name || "?").slice(0, 2).toUpperCase();
+  $("curveName").textContent = c.name;
+  $("curveSymbol").textContent = c.symbol ? "$" + c.symbol : "";
+  var badge = $("curveStatusBadge");
+  badge.textContent = STATUS_LABEL[c.status] || ("Status " + c.status);
+  badge.className = "badge " + (c.status === 1 ? "live" : c.status === 2 ? "ready" : "done");
+  $("curveConfigBadge").textContent = "Config #" + c.configId.toString();
+  $("curvePrice").textContent = c.priceOutPerMilliWeth
+    ? "1 WETH ≈ " + fmtUnits(c.priceOutPerMilliWeth * 1000n, c.decimals, 2) + " " + (c.symbol || "tokens")
+    : "—";
+  $("curveReserves").textContent =
+    fmtUnits(c.baseReserve, c.decimals, 2) + " " + (c.symbol || "tokens") +
+    " · " + fmtUnits(c.quoteReserve, 18, 6) + " WETH";
+  $("curveFee").textContent = (c.feeBps / 100).toFixed(2) + "%";
+  $("curveCreator").textContent = shortAddr(c.creator);
+  $("curveToken").textContent = shortAddr(c.token);
+  $("curveAddr").textContent = shortAddr(c.addr);
+  $("poolRow").classList.toggle("hidden", c.pool === ZERO);
+  if (c.pool !== ZERO) $("curvePool").textContent = shortAddr(c.pool);
+  var pct = c.migQuote > 0n
+    ? Math.min(100, Number(c.quoteReserve * 10000n / c.migQuote) / 100) : 0;
+  $("gradBar").style.width = pct.toFixed(1) + "%";
+  $("gradPct").textContent = pct.toFixed(1) + "%";
+  $("gradHint").textContent = c.status === 3
+    ? "Graduated — trading continues on the ARL pool."
+    : c.status === 2
+      ? "Curve filled. Anyone can now run the migration transaction."
+      : fmtUnits(c.quoteReserve, 18, 6) + " of " + fmtUnits(c.migQuote, 18, 6) +
+        " WETH quote reserve needed to graduate.";
+  $("swapBox").classList.toggle("hidden", c.status !== 1);
+  $("migrateRow").classList.toggle("hidden", c.status !== 2);
+  $("claimSym").textContent = c.symbol || "token";
+  updateAmtHint();
+  requestQuote();
+}
+function refreshCurveAccount() {
+  var c = state.curve;
+  if (!c) return Promise.resolve();
+  if (!state.account) {
+    $("claimWeth").textContent = "connect wallet";
+    $("claimToken").textContent = "connect wallet";
+    return Promise.resolve();
+  }
+  var fvReady = state.feeVault
+    ? Promise.resolve(state.feeVault)
+    : callAddr(FACTORY, SEL.feeVault).then(function (fv) {
+        state.feeVault = fv;
+        $("feeVaultAddr").textContent = fv;
+        return fv;
+      });
+  return fvReady.then(function (fv) {
+    return Promise.all([
+      callUint(c.token, SEL.balanceOf + padAddr(state.account)).catch(function () { return null; }),
+      callUint(fv, SEL.claimable + padAddr(WETH) + padAddr(state.account)).catch(function () { return null; }),
+      callUint(fv, SEL.claimable + padAddr(c.token) + padAddr(state.account)).catch(function () { return null; })
+    ]);
+  }).then(function (r) {
+    c.tokenBal = r[0]; c.claimWeth = r[1]; c.claimToken = r[2];
+    $("claimWeth").textContent = r[1] === null ? "—" : fmtUnits(r[1], 18, 8) + " WETH";
+    $("claimToken").textContent = r[2] === null ? "—" : fmtUnits(r[2], c.decimals, 4) + " " + (c.symbol || "");
+    $("claimWethBtn").disabled = !(r[1] && r[1] > 0n);
+    $("claimTokenBtn").disabled = !(r[2] && r[2] > 0n);
+    updateAmtHint();
+  }).catch(function () { /* best-effort */ });
+}
+function setDir(dir) {
+  state.dir = dir;
+  $("buyTab").setAttribute("aria-pressed", dir === "buy" ? "true" : "false");
+  $("sellTab").setAttribute("aria-pressed", dir === "sell" ? "true" : "false");
+  updateAmtHint();
+  requestQuote();
+}
+function updateAmtHint() {
+  var c = state.curve;
+  if (!c) return;
+  var buy = state.dir === "buy";
+  $("amtLabel").textContent = buy ? "You pay (WETH)" : "You sell (" + (c.symbol || "token") + ")";
+  $("amtBal").textContent = !state.account
+    ? "Connect a wallet to trade."
+    : buy
+      ? "Balance: " + (state.wethBal === null ? "—" : fmtUnits(state.wethBal, 18, 6)) + " WETH" +
+        " · " + (state.ethBal === null ? "—" : fmtUnits(state.ethBal, 18, 5)) + " ETH for gas/wrapping"
+      : "Balance: " + (c.tokenBal === null ? "—" : fmtUnits(c.tokenBal, c.decimals, 4)) + " " + (c.symbol || "");
+}
+function requestQuote() {
+  clearTimeout(state.quoteTimer);
+  state.quoteTimer = setTimeout(doQuote, 250);
+}
+function doQuote() {
+  var c = state.curve;
+  state.quote = null;
+  if (!c || c.status !== 1) return;
+  var buy = state.dir === "buy";
+  var amt = parseAmt($("amtIn").value, buy ? 18 : c.decimals);
+  var btn = $("swapBtn");
+  if (!amt || amt === 0n) {
+    $("quoteOut").textContent = "—"; $("quoteFee").textContent = "—"; $("quoteMin").textContent = "—";
+    $("partialLine").classList.add("hidden");
+    btn.disabled = true; btn.textContent = "Enter an amount";
+    return;
+  }
+  ethCall(c.addr, SEL.quoteExactInput + padUint(amt) + padUint(buy ? 0n : 1n)).then(function (r) {
+    var ws = words(r);
+    var q = {
+      amtIn: amt, amountIn: wordUint(ws[0]), amountOut: wordUint(ws[1]),
+      amountLeft: wordUint(ws[2]), fee: wordUint(ws[4])
+    };
+    var slip = BigInt($("slipSel").value);
+    q.minOut = q.amountOut * (10000n - slip) / 10000n;
+    state.quote = q;
+    var outDec = buy ? c.decimals : 18;
+    var outSym = buy ? (c.symbol || "tokens") : "WETH";
+    var inDec = buy ? 18 : c.decimals;
+    $("quoteOut").textContent = fmtUnits(q.amountOut, outDec, 6) + " " + outSym;
+    $("quoteFee").textContent = fmtUnits(q.fee, inDec, 8) + " " + (buy ? "WETH" : (c.symbol || ""));
+    $("quoteMin").textContent = fmtUnits(q.minOut, outDec, 6) + " " + outSym;
+    var partial = q.amountLeft > 0n;
+    $("partialLine").classList.toggle("hidden", !partial);
+    if (partial) {
+      $("partialText").textContent =
+        "Graduation boundary: only " + fmtUnits(q.amountIn, inDec, 8) + " of your input is consumed; " +
+        fmtUnits(q.amountLeft, inDec, 8) + " stays in your wallet and the curve becomes ready to migrate.";
+    }
+    btn.disabled = false;
+    btn.textContent = !state.account ? "Connect wallet to trade"
+      : buy ? "Buy " + (c.symbol || "tokens") : "Sell " + (c.symbol || "tokens");
+  }).catch(function (e) {
+    $("quoteOut").textContent = "quote failed";
+    btn.disabled = true; btn.textContent = "Quote unavailable";
+  });
+}
+function doSwap() {
+  var c = state.curve, q = state.quote;
+  if (state.busy || !c || !q) return;
+  if (!state.account) { connect(); return; }
+  if (q.amountLeft > 0n && !$("partialOk").checked) {
+    setStatus("tradeStatus", "warn", "Tick the graduation-boundary confirmation first — this trade only partially fills.");
+    return;
+  }
+  var buy = state.dir === "buy";
+  var tokenIn = buy ? WETH : c.token;
+  state.busy = true;
+  $("swapBtn").disabled = true;
+  setStatus("tradeStatus", "info", "Checking allowance…");
+  callUint(tokenIn, SEL.allowance + padAddr(state.account) + padAddr(c.addr)).then(function (allow) {
+    if (allow >= q.amtIn) return null;
+    var approveData = SEL.approve + padAddr(c.addr) + padUint(q.amtIn);
+    return simulate(tokenIn, approveData, 0n).then(function () {
+      setStatus("tradeStatus", "info",
+        "Step 1 of 2 — approve exactly " + fmtUnits(q.amtIn, buy ? 18 : c.decimals, 8) +
+        " " + (buy ? "WETH" : (c.symbol || "tokens")) + " to the curve…");
+      return sendTx(tokenIn, approveData, 0n);
+    }).then(function (hash) { return waitReceipt(hash); });
+  }).then(function () {
+    var deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
+    var data = SEL.swapExactInput + padUint(q.amtIn) + padUint(q.minOut) +
+      padUint(buy ? 0n : 1n) + padUint(q.amountLeft > 0n ? 1n : 0n) +
+      padAddr(state.account) + padUint(deadline);
+    return simulate(c.addr, data, 0n).then(function () {
+      setStatus("tradeStatus", "info", "Simulation passed. Confirm the swap in your wallet…");
+      return sendTx(c.addr, data, 0n);
+    });
+  }).then(function (hash) {
+    setStatus("tradeStatus", "info", "Swap sent: " + hash + "\nWaiting for receipt…");
+    return waitReceipt(hash);
+  }).then(function (receipt) {
+    setStatus("tradeStatus", "ok", "Swap confirmed.\nTx: " + txLink(receipt.transactionHash));
+    $("amtIn").value = "";
+    return Promise.all([refreshBalances(), loadCurve(c.addr, true)]);
+  }).catch(function (e) {
+    setStatus("tradeStatus", "err", "Swap failed: " + errText(e));
+  }).then(function () {
+    state.busy = false;
+    doQuote();
+  });
+}
+function doMigrate() {
+  var c = state.curve;
+  if (state.busy || !c) return;
+  if (!state.account) { connect(); return; }
+  state.busy = true;
+  $("migrateBtn").disabled = true;
+  setStatus("tradeStatus", "info", "Simulating migration…");
+  simulate(c.addr, SEL.migrate, 0n).then(function () {
+    setStatus("tradeStatus", "info", "Simulation passed. Confirm migration in your wallet…");
+    return sendTx(c.addr, SEL.migrate, 0n);
+  }).then(function (hash) { return waitReceipt(hash); }).then(function (receipt) {
+    setStatus("tradeStatus", "ok", "Migrated to ARL pool.\nTx: " + txLink(receipt.transactionHash));
+    return loadCurve(c.addr, true);
+  }).catch(function (e) {
+    setStatus("tradeStatus", "err", "Migration failed: " + errText(e));
+  }).then(function () {
+    state.busy = false;
+    $("migrateBtn").disabled = false;
+  });
+}
+function doClaim(which) {
+  var c = state.curve;
+  if (state.busy || !c || !state.account || !state.feeVault) return;
+  var token = which === "weth" ? WETH : c.token;
+  var data = SEL.claimFor + padAddr(token) + padAddr(state.account) + padAddr(state.account);
+  state.busy = true;
+  setStatus("tradeStatus", "info", "Simulating fee claim…");
+  simulate(state.feeVault, data, 0n).then(function () {
+    return sendTx(state.feeVault, data, 0n);
+  }).then(function (hash) { return waitReceipt(hash); }).then(function (receipt) {
+    setStatus("tradeStatus", "ok", "Fees claimed.\nTx: " + txLink(receipt.transactionHash));
+    return Promise.all([refreshBalances(), refreshCurveAccount()]);
+  }).catch(function (e) {
+    setStatus("tradeStatus", "err", "Claim failed: " + errText(e));
+  }).then(function () { state.busy = false; });
+}
+function doWrap() {
+  if (state.busy) return;
+  if (!state.account) { connect(); return; }
+  var amt = parseAmt($("amtIn").value, 18);
+  if (!amt || amt === 0n) {
+    setStatus("tradeStatus", "warn",
+      "Type the WETH amount in the Trade panel's amount field first, then tap Wrap — that exact amount of ETH becomes WETH.");
+    $("curveInput").focus();
+    return;
+  }
+  state.busy = true;
+  $("wrapBtn").disabled = true;
+  setStatus("tradeStatus", "info", "Wrapping " + fmtUnits(amt, 18, 8) + " ETH into WETH…");
+  simulate(WETH, SEL.deposit, amt).then(function () {
+    return sendTx(WETH, SEL.deposit, amt);
+  }).then(function (hash) { return waitReceipt(hash); }).then(function () {
+    setStatus("tradeStatus", "ok", "Wrapped. WETH balance updated.");
+    return refreshBalances();
+  }).catch(function (e) {
+    setStatus("tradeStatus", "err", "Wrap failed: " + errText(e));
+  }).then(function () {
+    state.busy = false;
+    $("wrapBtn").disabled = false;
+  });
+}
+
+/* ---------- Discover ---------- */
+function parseMetadata(uri) {
+  try {
+    if (uri.indexOf("data:application/json") === 0) {
+      var payload = uri.slice(uri.indexOf(",") + 1);
+      var json = uri.indexOf(";base64,") !== -1 ? atob(payload) : decodeURIComponent(payload);
+      var obj = JSON.parse(json);
+      return { name: obj.name || "", symbol: obj.symbol || "", image: obj.image || "" };
+    }
+  } catch (e) { /* fall through */ }
+  return { name: "", symbol: "", image: "" };
+}
+function discover() {
+  rpc("eth_blockNumber", []).then(function (bnHex) {
+    var bn = BigInt(bnHex);
+    var from = bn > 9999n ? bn - 9999n : 0n;
+    return rpc("eth_getLogs", [{
+      address: FACTORY, topics: [TOPIC_LAUNCH],
+      fromBlock: "0x" + from.toString(16), toBlock: "0x" + bn.toString(16)
+    }]).then(function (logs) {
+      $("statLaunches").textContent = logs.length.toString();
+      var recent = logs.slice(-12).reverse();
+      $("discoverHint").textContent = logs.length
+        ? "Newest first, from blocks " + from.toString() + "–" + bn.toString() + ". Tap a launch to trade its curve."
+        : "No launches in the last 10,000 blocks.";
+      var grid = $("launchGrid");
+      grid.textContent = "";
+      recent.forEach(function (log) {
+        var token = wordAddr(log.topics[1].slice(2));
+        var curve = wordAddr(log.topics[2].slice(2));
+        var creator = wordAddr(log.topics[3].slice(2));
+        var ws = words(log.data);
+        var configId = wordUint(ws[0]);
+        var meta = parseMetadata(decString("0x" + ws.slice(3).join("")));
+        var card = document.createElement("button");
+        card.type = "button"; card.className = "launch";
+        var head = document.createElement("div"); head.className = "lhead";
+        var av = document.createElement("div"); av.className = "avatar";
+        av.textContent = (meta.symbol || meta.name || "?").slice(0, 2).toUpperCase();
+        var titles = document.createElement("div");
+        var nm = document.createElement("div"); nm.className = "name";
+        nm.textContent = meta.name || "Unnamed token";
+        var sy = document.createElement("span"); sy.className = "sym";
+        sy.textContent = meta.symbol ? " $" + meta.symbol : "";
+        nm.appendChild(sy);
+        var mt = document.createElement("div"); mt.className = "meta";
+        mt.textContent = "Config #" + configId.toString() + " · block " +
+          BigInt(log.blockNumber).toString() + " · by " + shortAddr(creator);
+        titles.appendChild(nm); titles.appendChild(mt);
+        head.appendChild(av); head.appendChild(titles);
+        card.appendChild(head);
+        var prog = document.createElement("div"); prog.className = "progress";
+        var bar = document.createElement("div"); prog.appendChild(bar);
+        card.appendChild(prog);
+        var foot = document.createElement("div"); foot.className = "meta";
+        foot.textContent = "Reading curve…";
+        card.appendChild(foot);
+        card.addEventListener("click", function () {
+          $("curveInput").value = curve;
+          loadCurve(curve, false);
+          $("tradeH").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        grid.appendChild(card);
+        Promise.all([
+          callUint(curve, SEL.status),
+          callUint(curve, SEL.quoteReserve),
+          callUint(curve, SEL.migQuote)
+        ]).then(function (r) {
+          var pct = r[2] > 0n ? Math.min(100, Number(r[1] * 10000n / r[2]) / 100) : 0;
+          bar.style.width = pct.toFixed(1) + "%";
+          foot.textContent = (STATUS_LABEL[Number(r[0])] || "Status " + r[0]) +
+            " · " + pct.toFixed(1) + "% to graduation · " +
+            fmtUnits(r[1], 18, 6) + " WETH in curve";
+        }).catch(function () { foot.textContent = "Curve state unavailable."; });
+      });
+    });
+  }).catch(function (e) {
+    $("discoverHint").textContent = "Could not read launches from the RPC: " + errText(e);
+  });
+}
+
+/* ---------- init ---------- */
+function init() {
+  $("connectBtn").addEventListener("click", connect);
+  $("wrapBtn").addEventListener("click", doWrap);
+  $("createConfigBtn").addEventListener("click", createMyConfig);
+  $("checkConfigBtn").addEventListener("click", checkExistingConfig);
+  $("launchBtn").addEventListener("click", launchToken);
+  $("loadCurveBtn").addEventListener("click", function () { loadCurve($("curveInput").value.trim(), false); });
+  $("buyTab").addEventListener("click", function () { setDir("buy"); });
+  $("sellTab").addEventListener("click", function () { setDir("sell"); });
+  $("amtIn").addEventListener("input", requestQuote);
+  $("slipSel").addEventListener("change", requestQuote);
+  $("swapBtn").addEventListener("click", doSwap);
+  $("migrateBtn").addEventListener("click", doMigrate);
+  $("claimWethBtn").addEventListener("click", function () { doClaim("weth"); });
+  $("claimTokenBtn").addEventListener("click", function () { doClaim("token"); });
+  $("refreshBtn").addEventListener("click", discover);
+  if (hasWallet() && window.ethereum.on) {
+    window.ethereum.on("accountsChanged", function (accs) {
+      state.account = accs && accs[0] ? accs[0] : null;
+      $("connectBtn").textContent = state.account ? shortAddr(state.account) : "Connect wallet";
+      refreshBalances();
+      if (state.curve) refreshCurveAccount();
+    });
+    window.ethereum.on("chainChanged", function () { refreshBalances(); });
+  }
+  callUint(REGISTRY, SEL.nextConfigId).then(function (n) {
+    $("statConfigs").textContent = (n - 1n).toString();
+  }).catch(function () { $("statConfigs").textContent = "—"; });
+  callAddr(FACTORY, SEL.feeVault).then(function (fv) {
+    state.feeVault = fv;
+    $("feeVaultAddr").textContent = fv;
+  }).catch(function () { $("feeVaultAddr").textContent = "unavailable"; });
+  discover();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

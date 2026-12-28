@@ -91,27 +91,33 @@
   .badge.live{background:var(--ok-bg);color:var(--ok-ink);border-color:rgba(34,224,122,.4)}
   .badge.ready{background:var(--warn-bg);color:var(--warn-ink)}
   .badge.done{background:var(--surface2);color:var(--muted)}
-  .progress{height:9px;border-radius:999px;background:#0b0f12;overflow:hidden;margin-top:10px;border:1px solid var(--border)}
+  .progress{height:7px;border-radius:999px;background:#0b0f12;overflow:hidden;margin-top:10px;border:1px solid var(--border)}
   .progress > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));width:0%;transition:width .5s}
-  .section-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:34px}
-  .section-head h2{font-size:1.6rem;font-weight:800}
-  .discover-tools{display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:flex-end}
-  .discover-tools input{max-width:320px;border-radius:999px}
-  .discover-tools select{max-width:190px;border-radius:999px}
-  .launches{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
-  @media (min-width:620px){ .launches{grid-template-columns:1fr 1fr} }
+  .section-head{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between;margin-top:34px}
+  .section-head h2{font-size:clamp(1.3rem,4vw,1.6rem);font-weight:800}
+  .discover-tools{display:flex;flex-wrap:nowrap;gap:8px;flex:1 1 100%;min-width:0;justify-content:flex-start}
+  .discover-tools input{flex:1 1 auto;min-width:0;width:auto;border-radius:999px;font-size:.9rem;padding:9px 14px}
+  .discover-tools select{flex:0 1 148px;min-width:0;width:auto;border-radius:999px;font-size:.9rem;padding:9px 10px}
+  .discover-tools button{flex:none;font-size:.9rem;padding:9px 16px}
+  @media (max-width:560px){.discover-tools{flex-wrap:wrap}
+    .discover-tools input{flex:1 1 100%}
+    .discover-tools select{flex:1 1 auto;max-width:none}}
+  @media (min-width:820px){.discover-tools{flex:1;justify-content:flex-end}
+    .discover-tools input{max-width:320px}.discover-tools select{flex-basis:190px;max-width:190px}}
+  .launches{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media (min-width:400px){ .launches{grid-template-columns:1fr 1fr;gap:10px} }
   @media (min-width:1020px){ .launches{grid-template-columns:1fr 1fr 1fr} }
   .launch{text-align:left;width:100%;padding:0;border-radius:20px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
   .launch:hover{border-color:var(--accent);box-shadow:0 14px 36px rgba(34,224,122,.16)}
-  .launch .banner{height:110px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .launch .banner{height:84px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
   .launch .banner img{width:100%;height:100%;object-fit:cover;display:block}
-  .launch .banner .initials{font-family:"Sora",sans-serif;font-weight:800;font-size:2.4rem;color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.45)}
-  .launch .banner .badge{position:absolute;top:10px;right:10px;background:rgba(4,10,7,.72)}
-  .launch .body{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}
-  .launch .name{font-family:"Sora",sans-serif;font-weight:800;font-size:1.12rem;line-height:1.2}
+  .launch .banner .initials{font-family:"Sora",sans-serif;font-weight:800;font-size:1.6rem;color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.45)}
+  .launch .banner .badge{position:absolute;top:8px;right:8px;font-size:.68rem;padding:2px 8px;background:rgba(4,10,7,.72)}
+  .launch .body{padding:13px 14px;display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+  .launch .name{font-family:"Sora",sans-serif;font-weight:800;font-size:.98rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .launch .sym{color:var(--accent);font-weight:800}
-  .launch .meta{font-size:.82rem;color:var(--muted)}
-  .launch .foot{font-size:.86rem;font-weight:700;color:#c6d6cc;margin-top:auto;padding-top:8px}
+  .launch .meta{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .launch .foot{font-size:.78rem;font-weight:700;color:#c6d6cc;margin-top:auto;padding-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .avatar{width:46px;height:46px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;
     color:#fff;font-family:"Sora",sans-serif;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--teal))}
   .avatar img{width:100%;height:100%;object-fit:cover}
@@ -127,10 +133,10 @@
   /* ===== round 2: ticker, featured, feed, generative banners, detail ===== */
   .ticker{overflow:hidden;border:1px solid var(--border);border-radius:999px;background:rgba(16,20,24,.85);
     margin-bottom:14px;white-space:nowrap;position:relative}
-  .ticker-track{display:inline-flex;gap:0;padding:8px 0;animation:tick 46s linear infinite;will-change:transform}
+  .ticker-track{display:inline-flex;gap:0;padding:6px 0;animation:tick 46s linear infinite;will-change:transform}
   .ticker:hover .ticker-track{animation-play-state:paused}
-  .ticker .ti{display:inline-flex;align-items:center;gap:7px;padding:0 18px;font-size:.85rem;font-weight:700;color:#c6d6cc}
-  .ticker .ti b{color:var(--accent)} .ticker .ti .blk{color:var(--muted);font-weight:600;font-size:.78rem}
+  .ticker .ti{display:inline-flex;align-items:center;gap:6px;padding:0 14px;font-size:.78rem;font-weight:700;color:#c6d6cc}
+  .ticker .ti b{color:var(--accent)} .ticker .ti .blk{color:var(--muted);font-weight:600;font-size:.72rem}
   .ticker .sep{color:var(--teal)}
   @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}.launch{animation:none!important}}
@@ -138,13 +144,13 @@
     background:linear-gradient(115deg,rgba(34,224,122,.20),rgba(16,20,24,.95) 52%,rgba(34,211,238,.18));
     box-shadow:0 20px 54px rgba(34,224,122,.16);display:grid;grid-template-columns:1fr}
   @media (min-width:820px){.featured{grid-template-columns:300px 1fr}}
-  .featured .fbanner{min-height:170px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .featured .fbanner{min-height:150px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .featured .fbody{padding:22px 24px;display:flex;flex-direction:column;gap:8px}
-  .featured h2{font-size:1.7rem;font-weight:800} .featured h2 .sym{color:var(--accent)}
+  .featured h2{font-size:clamp(1.35rem,3.5vw,1.7rem);font-weight:800} .featured h2 .sym{color:var(--accent)}
   .featured .fstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
   .featured .fstat{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
   .featured .fstat .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-  .featured .fstat .v{font-weight:800;font-size:1.05rem;margin-top:2px}
+  .featured .fstat .v{font-weight:800;font-size:.95rem;margin-top:2px}
   .featured .fbody .row > *{flex:0 0 auto}
   .badge.featured-badge{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .discover-layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px;align-items:start}
@@ -161,9 +167,9 @@
   .feed-item:hover{background:rgba(34,224,122,.07);transform:none}
   .feed-item .fava{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;
     font-family:"Sora",sans-serif;font-weight:800;color:#fff;font-size:.8rem}
-  .feed-item .fname{font-weight:800;font-size:.92rem;line-height:1.2}
+  .feed-item .fname{font-weight:800;font-size:.88rem;line-height:1.2}
   .feed-item .fname .sym{color:var(--accent)}
-  .feed-item .fmeta{font-size:.76rem;color:var(--muted)}
+  .feed-item .fmeta{font-size:.72rem;color:var(--muted)}
   .launch{animation:cardIn .55s cubic-bezier(.2,.8,.25,1) both;animation-delay:var(--d,0ms);
     transition:transform .18s,border-color .18s,box-shadow .18s}
   .launch:hover{transform:translateY(-5px)}
@@ -177,11 +183,12 @@
     border:2px solid rgba(255,255,255,.30);right:-58px;top:-72px;
     box-shadow:-190px 118px 0 -62px rgba(255,255,255,.20)}
   .banner .bigsym{position:relative;z-index:1;font-family:"Sora",sans-serif;font-weight:800;
-    font-size:clamp(1.7rem,4.4vw,2.5rem);letter-spacing:.01em;color:rgba(255,255,255,.96);
-    text-shadow:0 3px 18px rgba(0,0,0,.5);padding:0 12px;text-align:center;word-break:break-word}
-  .banner .bigsym small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.78)}
-  .launch .price{font-size:.86rem;font-weight:800;color:var(--teal)}
-  .launch .price .ind{color:var(--muted);font-weight:600;font-size:.76rem}
+    font-size:clamp(1rem,2.6vw,1.55rem);line-height:1.15;letter-spacing:0;color:rgba(255,255,255,.96);
+    text-shadow:0 3px 18px rgba(0,0,0,.5);padding:0 14px;text-align:center;max-width:94%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .banner .bigsym small{display:block;margin-top:3px;font-size:.6rem;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.78)}
+  .launch .price{font-size:.78rem;font-weight:800;color:var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .launch .price .ind{color:var(--muted);font-weight:600;font-size:.7rem}
   .progress > div{transition:width 1.1s cubic-bezier(.2,.8,.25,1)}
   .detail{margin-top:26px;border:1px solid rgba(34,211,238,.45);border-radius:24px;padding:24px;
     background:linear-gradient(120deg,rgba(34,211,238,.10),var(--surface) 55%);box-shadow:var(--shadow)}
@@ -190,6 +197,14 @@
   @media (min-width:820px){.detail .dgrid{grid-template-columns:1fr 1fr}}
   .copybtn{padding:3px 12px;font-size:.78rem;margin-left:8px}
   .detail .dhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  @media (max-width:620px){
+    .launch .body{padding:11px 12px}
+    .launch .name{font-size:.9rem}
+    .launch .meta{font-size:.68rem}
+    .launch .price{font-size:.66rem;letter-spacing:-.01em}
+    .launch .price .ind{font-size:.62rem}
+    .launch .foot{font-size:.7rem}
+  }
   .hidden{display:none !important}
 </style>
 </head>
@@ -1192,17 +1207,34 @@ function genBanner(banner, token, symbol, name) {
   banner.style.setProperty("--ang", (90 + (hue % 90)) + "deg");
   var art = document.createElement("div"); art.className = "genart";
   var big = document.createElement("div"); big.className = "bigsym";
-  big.textContent = "$" + (symbol || (name || "?").slice(0, 6)).toUpperCase();
+  var symTxt = "$" + (symbol || (name || "?").slice(0, 6)).toUpperCase();
+  big.textContent = symTxt;
+  if (symTxt.length > 10) big.style.fontSize = "clamp(.82rem,2vw,1.15rem)";
+  else if (symTxt.length > 8) big.style.fontSize = "clamp(.9rem,2.3vw,1.35rem)";
   var small = document.createElement("small"); small.textContent = "GIWA SEPOLIA";
   big.appendChild(small); art.appendChild(big); banner.appendChild(art);
   return art;
+}
+function fmtCompact(raw, decimals) {
+  var scale = 10n ** BigInt(decimals);
+  var whole = raw / scale;
+  var units = [[1000000000n, "B"], [1000000n, "M"], [1000n, "K"]];
+  for (var i = 0; i < units.length; i++) {
+    if (whole >= units[i][0]) {
+      var hundredths = (raw * 100n) / (scale * units[i][0]);
+      var txt = (hundredths / 100n).toString() + "." +
+        (hundredths % 100n).toString().padStart(2, "0");
+      return txt.replace(/\.?0+$/, "") + units[i][1];
+    }
+  }
+  return fmtUnits(raw, decimals, 2);
 }
 function indicative(curve, decimals, symbol) {
   return ethCall(curve, SEL.quoteExactInput + padUint(1000000000000000n) + padUint(0n))
     .then(function (r) {
       var out = wordUint(words(r)[1]);
       if (!out) return null;
-      return "0.001 WETH ≈ " + fmtUnits(out, decimals, 2) + " " + (symbol || "tokens");
+      return "0.001 WETH≈" + fmtCompact(out, decimals) + (symbol ? " " + symbol : "");
     }).catch(function () { return null; });
 }
 function curveStats(curve) {
@@ -1368,8 +1400,7 @@ function discover() {
         sy.textContent = meta.symbol ? " $" + meta.symbol : "";
         nm.appendChild(sy); body.appendChild(nm);
         var mt = document.createElement("div"); mt.className = "meta";
-        mt.textContent = shortAddr(token) + " · Config #" + configId.toString() +
-          " · by " + shortAddr(creator);
+        mt.textContent = shortAddr(token) + " · Config #" + configId.toString();
         body.appendChild(mt);
         var prog = document.createElement("div"); prog.className = "progress";
         var bar = document.createElement("div"); prog.appendChild(bar);
@@ -1389,7 +1420,7 @@ function discover() {
           callUint(token, SEL.decimals).catch(function () { return 9n; })
         ]).then(function (r) {
           if (Number(r[0]) === 1) {
-            indicative(curve, Number(r[3]), meta.symbol).then(function (txt) {
+            indicative(curve, Number(r[3]), null).then(function (txt) {
               if (!txt) return;
               price.textContent = txt;
               var ind = document.createElement("span"); ind.className = "ind"; ind.textContent = " · indicative";
@@ -1404,8 +1435,8 @@ function discover() {
           var st = Number(r[0]);
           badge.textContent = STATUS_LABEL[st] || "Status " + r[0];
           badge.className = "badge " + (st === 1 ? "live" : st === 2 ? "ready" : "done");
-          foot.textContent = pct.toFixed(1) + "% to graduation · " +
-            fmtUnits(r[1], 18, 6) + " WETH in curve";
+          foot.textContent = pct.toFixed(1) + "% graduation · " +
+            fmtUnits(r[1], 18, 6) + " WETH";
           applyDiscoverTools();
         }).catch(function () {
           badge.textContent = "Unavailable";

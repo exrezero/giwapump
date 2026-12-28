@@ -123,6 +123,73 @@
   footer{margin-top:34px;color:var(--muted);font-size:.85rem}
   .checkline{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.9rem}
   .checkline input{width:22px;height:22px;flex:none;margin-top:1px}
+
+  /* ===== round 2: ticker, featured, feed, generative banners, detail ===== */
+  .ticker{overflow:hidden;border:1px solid var(--border);border-radius:999px;background:rgba(16,20,24,.85);
+    margin-bottom:14px;white-space:nowrap;position:relative}
+  .ticker-track{display:inline-flex;gap:0;padding:8px 0;animation:tick 46s linear infinite;will-change:transform}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  .ticker .ti{display:inline-flex;align-items:center;gap:7px;padding:0 18px;font-size:.85rem;font-weight:700;color:#c6d6cc}
+  .ticker .ti b{color:var(--accent)} .ticker .ti .blk{color:var(--muted);font-weight:600;font-size:.78rem}
+  .ticker .sep{color:var(--teal)}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}.launch{animation:none!important}}
+  .featured{margin-top:26px;border:1px solid rgba(34,224,122,.55);border-radius:24px;overflow:hidden;
+    background:linear-gradient(115deg,rgba(34,224,122,.20),rgba(16,20,24,.95) 52%,rgba(34,211,238,.18));
+    box-shadow:0 20px 54px rgba(34,224,122,.16);display:grid;grid-template-columns:1fr}
+  @media (min-width:820px){.featured{grid-template-columns:300px 1fr}}
+  .featured .fbanner{min-height:170px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .featured .fbody{padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+  .featured h2{font-size:1.7rem;font-weight:800} .featured h2 .sym{color:var(--accent)}
+  .featured .fstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
+  .featured .fstat{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+  .featured .fstat .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .featured .fstat .v{font-weight:800;font-size:1.05rem;margin-top:2px}
+  .featured .fbody .row > *{flex:0 0 auto}
+  .badge.featured-badge{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .discover-layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px;align-items:start}
+  @media (min-width:1020px){.discover-layout{grid-template-columns:1fr 320px}
+    .discover-layout .launches{grid-template-columns:1fr 1fr;margin-top:0}}
+  .discover-layout .launches{margin-top:0}
+  .feed{padding:18px;position:sticky;top:14px}
+  .feed h3{font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:8px}
+  .feed .live-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(34,224,122,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,224,122,.55)}70%{box-shadow:0 0 0 9px rgba(34,224,122,0)}100%{box-shadow:0 0 0 0 rgba(34,224,122,0)}}
+  .feed .sub{color:var(--muted);font-size:.82rem;margin:4px 0 10px}
+  .feed-item{display:flex;gap:10px;width:100%;text-align:left;padding:10px 8px;border:none;border-bottom:1px dashed var(--border);
+    background:transparent;border-radius:10px;align-items:center}
+  .feed-item:hover{background:rgba(34,224,122,.07);transform:none}
+  .feed-item .fava{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-family:"Sora",sans-serif;font-weight:800;color:#fff;font-size:.8rem}
+  .feed-item .fname{font-weight:800;font-size:.92rem;line-height:1.2}
+  .feed-item .fname .sym{color:var(--accent)}
+  .feed-item .fmeta{font-size:.76rem;color:var(--muted)}
+  .launch{animation:cardIn .55s cubic-bezier(.2,.8,.25,1) both;animation-delay:var(--d,0ms);
+    transition:transform .18s,border-color .18s,box-shadow .18s}
+  .launch:hover{transform:translateY(-5px)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+  .banner .genart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .banner .genart::before{content:"";position:absolute;inset:-40%;
+    background:radial-gradient(circle at 22% 30%,rgba(255,255,255,.34),transparent 34%),
+               radial-gradient(circle at 82% 78%,rgba(0,0,0,.38),transparent 42%),
+               repeating-linear-gradient(var(--ang,115deg),rgba(255,255,255,.10) 0 2px,transparent 2px 17px)}
+  .banner .genart::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.30);right:-58px;top:-72px;
+    box-shadow:-190px 118px 0 -62px rgba(255,255,255,.20)}
+  .banner .bigsym{position:relative;z-index:1;font-family:"Sora",sans-serif;font-weight:800;
+    font-size:clamp(1.7rem,4.4vw,2.5rem);letter-spacing:.01em;color:rgba(255,255,255,.96);
+    text-shadow:0 3px 18px rgba(0,0,0,.5);padding:0 12px;text-align:center;word-break:break-word}
+  .banner .bigsym small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.78)}
+  .launch .price{font-size:.86rem;font-weight:800;color:var(--teal)}
+  .launch .price .ind{color:var(--muted);font-weight:600;font-size:.76rem}
+  .progress > div{transition:width 1.1s cubic-bezier(.2,.8,.25,1)}
+  .detail{margin-top:26px;border:1px solid rgba(34,211,238,.45);border-radius:24px;padding:24px;
+    background:linear-gradient(120deg,rgba(34,211,238,.10),var(--surface) 55%);box-shadow:var(--shadow)}
+  .detail h2{font-size:1.5rem;font-weight:800} .detail h2 .sym{color:var(--accent)}
+  .detail .dgrid{display:grid;grid-template-columns:1fr;gap:4px 28px;margin-top:12px}
+  @media (min-width:820px){.detail .dgrid{grid-template-columns:1fr 1fr}}
+  .copybtn{padding:3px 12px;font-size:.78rem;margin-left:8px}
+  .detail .dhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
   .hidden{display:none !important}
 </style>
 </head>
@@ -139,6 +206,8 @@
     </div>
   </div>
 
+  <div class="ticker" aria-label="Latest launches ticker"><div class="ticker-track" id="tickerTrack"><span class="ti">Reading latest launches from GIWA Sepolia…</span></div></div>
+
   <section class="hero">
     <h1>Launch a coin.<br/>Ride the <em>curve</em>.</h1>
     <p>Create a token on a GIWA Sepolia bonding curve in two transactions, trade it before graduation, then migrate into on-chain liquidity. Every write is simulated before your wallet signs.</p>
@@ -148,6 +217,28 @@
       <div class="hstat"><div class="k">Launches · last 10k blocks</div><div class="v" id="statLaunches">—</div><div class="s">from LaunchFactory events</div></div>
       <div class="hstat"><div class="k">Quote asset</div><div class="v">WETH</div><div class="s">gas is paid in native ETH</div></div>
       <div class="hstat"><div class="k">Graduation</div><div class="v">ALC → ARL</div><div class="s">concentrated pool migration</div></div>
+    </div>
+  </section>
+
+  <section class="featured" id="featuredCard" aria-label="Featured token">
+    <div class="fbanner banner" id="featuredBanner"></div>
+    <div class="fbody">
+      <div class="row" style="justify-content:flex-start">
+        <span class="badge featured-badge">Featured · house token</span>
+        <span class="badge" id="featuredStatus">Reading…</span>
+      </div>
+      <h2>GIWA PUMP <span class="sym">$GPUMP</span></h2>
+      <p class="hint" style="margin:0">The first token launched on GIWA PUMP itself — Config #279, live on its bonding curve. Every number here is read from the curve contract.</p>
+      <div class="fstats">
+        <div class="fstat"><div class="k">WETH in curve</div><div class="v" id="featuredWeth">—</div></div>
+        <div class="fstat"><div class="k">To graduation</div><div class="v" id="featuredGrad">—</div></div>
+        <div class="fstat"><div class="k">Indicative price</div><div class="v" id="featuredPrice">—</div></div>
+      </div>
+      <div class="progress"><div id="featuredBar"></div></div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="primary fixed" id="featuredTrade">Trade $GPUMP</button>
+        <span class="hint mono" id="featuredAddr"></span>
+      </div>
     </div>
   </section>
 
@@ -164,7 +255,35 @@
     </div>
   </div>
   <p class="hint" id="discoverHint">Reading LaunchCreated events from the last 10,000 blocks…</p>
-  <div class="launches" id="launchGrid"></div>
+  <div class="discover-layout">
+    <div class="launches" id="launchGrid"></div>
+    <aside class="feed card" aria-label="Launch activity">
+      <h3><span class="live-dot"></span>Launch activity</h3>
+      <p class="sub">Latest LaunchCreated events from the factory, refreshed every 30 seconds. Tap one to open it.</p>
+      <div id="feedList"><p class="hint">Reading events…</p></div>
+    </aside>
+  </div>
+
+  <section class="detail hidden" id="detailPanel" aria-label="Token detail">
+    <div class="dhead">
+      <h2><span id="detailName">—</span> <span class="sym" id="detailSymbol"></span></h2>
+      <span class="badge" id="detailStatus">—</span>
+    </div>
+    <div class="dgrid">
+      <div class="kv"><span class="k">Token</span><span class="v mono"><span id="detailToken">—</span><button type="button" class="copybtn" data-copy="detailTokenFull">Copy</button></span></div>
+      <div class="kv"><span class="k">Curve</span><span class="v mono"><span id="detailCurve">—</span><button type="button" class="copybtn" data-copy="detailCurveFull">Copy</button></span></div>
+      <div class="kv"><span class="k">Config</span><span class="v" id="detailConfig">—</span></div>
+      <div class="kv"><span class="k">Creator</span><span class="v mono" id="detailCreator">—</span></div>
+      <div class="kv"><span class="k">WETH in curve</span><span class="v" id="detailWeth">—</span></div>
+      <div class="kv"><span class="k">Indicative price</span><span class="v" id="detailPrice">—</span></div>
+    </div>
+    <span class="hidden" id="detailTokenFull"></span><span class="hidden" id="detailCurveFull"></span>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <span class="hint" style="margin:0">Progress to graduation</span><b id="detailGradPct" style="font-size:.88rem">—</b>
+    </div>
+    <div class="progress"><div id="detailBar"></div></div>
+    <p class="hint">Trade panel below is loaded with this curve — quotes, fees and minimum received update there before you sign.</p>
+  </section>
 
   <div class="grid">
     <!-- CREATE -->
@@ -1062,6 +1181,146 @@ function updatePlans(){
   $("launchPlan").innerHTML="<b>Transaction plan</b> · createLaunch on LaunchFactory "+shortAddr(FACTORY)+
     " · "+nm+" ($"+sy+") · Config "+cfg+" · value "+val+" · simulated before signing";
 }
+
+/* ---------- Round 2: featured, ticker, feed, detail ---------- */
+var GPUMP_TOKEN = "0xaa53ea34a5250caf70e871a440eda49789a0d521";
+var GPUMP_CURVE = "0xf09d56f538d1c0d66da41d689876c90774d62907";
+var lastLaunches = [];
+function genBanner(banner, token, symbol, name) {
+  var hue = hueOf(token);
+  banner.style.background = "linear-gradient(135deg,hsl(" + hue + ",74%,36%),hsl(" + ((hue + 72) % 360) + ",80%,19%))";
+  banner.style.setProperty("--ang", (90 + (hue % 90)) + "deg");
+  var art = document.createElement("div"); art.className = "genart";
+  var big = document.createElement("div"); big.className = "bigsym";
+  big.textContent = "$" + (symbol || (name || "?").slice(0, 6)).toUpperCase();
+  var small = document.createElement("small"); small.textContent = "GIWA SEPOLIA";
+  big.appendChild(small); art.appendChild(big); banner.appendChild(art);
+  return art;
+}
+function indicative(curve, decimals, symbol) {
+  return ethCall(curve, SEL.quoteExactInput + padUint(1000000000000000n) + padUint(0n))
+    .then(function (r) {
+      var out = wordUint(words(r)[1]);
+      if (!out) return null;
+      return "0.001 WETH ≈ " + fmtUnits(out, decimals, 2) + " " + (symbol || "tokens");
+    }).catch(function () { return null; });
+}
+function curveStats(curve) {
+  return Promise.all([
+    callUint(curve, SEL.status), callUint(curve, SEL.quoteReserve), callUint(curve, SEL.migQuote)
+  ]).then(function (r) {
+    return { status: Number(r[0]), quoteReserve: r[1], migQuote: r[2],
+      pct: r[2] > 0n ? Math.min(100, Number(r[1] * 10000n / r[2]) / 100) : 0 };
+  });
+}
+function badgeFor(el, st) {
+  el.textContent = STATUS_LABEL[st] || ("Status " + st);
+  el.className = "badge " + (st === 1 ? "live" : st === 2 ? "ready" : "done");
+}
+function loadFeatured() {
+  var banner = $("featuredBanner");
+  if (!banner.querySelector(".genart")) genBanner(banner, GPUMP_TOKEN, "GPUMP", "GIWA PUMP");
+  $("featuredAddr").textContent = shortAddr(GPUMP_TOKEN) + " · curve " + shortAddr(GPUMP_CURVE);
+  curveStats(GPUMP_CURVE).then(function (st) {
+    badgeFor($("featuredStatus"), st.status);
+    $("featuredWeth").textContent = fmtUnits(st.quoteReserve, 18, 6) + " WETH";
+    $("featuredGrad").textContent = st.pct.toFixed(1) + "%";
+    $("featuredBar").style.width = st.pct.toFixed(1) + "%";
+  }).catch(function () { $("featuredStatus").textContent = "Unavailable"; });
+  callUint(GPUMP_TOKEN, SEL.decimals).catch(function () { return 9n; }).then(function (dec) {
+    return indicative(GPUMP_CURVE, Number(dec), "GPUMP");
+  }).then(function (txt) { if (txt) $("featuredPrice").textContent = txt; });
+}
+function renderTicker(items) {
+  var track = $("tickerTrack");
+  if (!items.length) { track.innerHTML = ""; var e = document.createElement("span"); e.className = "ti"; e.textContent = "No launches in the last 10,000 blocks yet — be the first."; track.appendChild(e); return; }
+  track.innerHTML = "";
+  for (var copy = 0; copy < 2; copy++) {
+    items.slice(0, 14).forEach(function (it) {
+      var span = document.createElement("span"); span.className = "ti";
+      var b = document.createElement("b"); b.textContent = "$" + (it.symbol || "?");
+      span.appendChild(b);
+      span.appendChild(document.createTextNode(" " + (it.name || "Unnamed") + " launched "));
+      var blk = document.createElement("span"); blk.className = "blk"; blk.textContent = "block " + it.block;
+      span.appendChild(blk);
+      var sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "◆";
+      span.appendChild(sep);
+      track.appendChild(span);
+    });
+  }
+}
+function renderFeed(items) {
+  var list = $("feedList"); list.innerHTML = "";
+  if (!items.length) { list.innerHTML = "<p class=\"hint\">No launches in the last 10,000 blocks.</p>"; return; }
+  items.slice(0, 9).forEach(function (it) {
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "feed-item";
+    var hue = hueOf(it.token);
+    var ava = document.createElement("span"); ava.className = "fava";
+    ava.style.background = "linear-gradient(135deg,hsl(" + hue + ",74%,38%),hsl(" + ((hue + 72) % 360) + ",80%,22%))";
+    ava.textContent = (it.symbol || it.name || "?").slice(0, 2).toUpperCase();
+    btn.appendChild(ava);
+    var mid = document.createElement("span");
+    var fn = document.createElement("div"); fn.className = "fname";
+    fn.textContent = it.name || "Unnamed token";
+    var sy = document.createElement("span"); sy.className = "sym"; sy.textContent = it.symbol ? " $" + it.symbol : "";
+    fn.appendChild(sy); mid.appendChild(fn);
+    var fm = document.createElement("div"); fm.className = "fmeta";
+    fm.textContent = "Config #" + it.configId + " · block " + it.block + " · by " + shortAddr(it.creator);
+    mid.appendChild(fm); btn.appendChild(mid);
+    btn.addEventListener("click", function () { openDetail(it); });
+    list.appendChild(btn);
+  });
+}
+function refreshFeedOnly() {
+  rpc("eth_blockNumber", []).then(function (bnHex) {
+    var bn = BigInt(bnHex);
+    var from = bn > 9999n ? bn - 9999n : 0n;
+    return rpc("eth_getLogs", [{ address: FACTORY, topics: [TOPIC_LAUNCH],
+      fromBlock: "0x" + from.toString(16), toBlock: "0x" + bn.toString(16) }]);
+  }).then(function (logs) {
+    var items = logs.slice().reverse().map(parseLaunchLog);
+    lastLaunches = items;
+    renderTicker(items); renderFeed(items);
+    $("statLaunches").textContent = logs.length.toString();
+  }).catch(function () { /* keep last good feed */ });
+  loadFeatured();
+}
+function parseLaunchLog(log) {
+  var ws = words(log.data);
+  var meta = parseMetadata(decString("0x" + ws.slice(3).join("")));
+  return {
+    token: wordAddr(log.topics[1].slice(2)), curve: wordAddr(log.topics[2].slice(2)),
+    creator: wordAddr(log.topics[3].slice(2)), configId: wordUint(ws[0]).toString(),
+    name: meta.name, symbol: meta.symbol, image: meta.image,
+    block: BigInt(log.blockNumber).toString()
+  };
+}
+function openDetail(it) {
+  $("detailPanel").classList.remove("hidden");
+  $("detailName").textContent = it.name || "Unnamed token";
+  $("detailSymbol").textContent = it.symbol ? "$" + it.symbol : "";
+  $("detailToken").textContent = shortAddr(it.token);
+  $("detailCurve").textContent = shortAddr(it.curve);
+  $("detailTokenFull").textContent = it.token;
+  $("detailCurveFull").textContent = it.curve;
+  $("detailConfig").textContent = "#" + it.configId;
+  $("detailCreator").textContent = shortAddr(it.creator);
+  $("detailWeth").textContent = "reading…"; $("detailPrice").textContent = "reading…";
+  $("detailGradPct").textContent = "—"; $("detailBar").style.width = "0%";
+  $("curveInput").value = it.curve;
+  loadCurve(it.curve, false);
+  curveStats(it.curve).then(function (st) {
+    badgeFor($("detailStatus"), st.status);
+    $("detailWeth").textContent = fmtUnits(st.quoteReserve, 18, 6) + " WETH";
+    $("detailGradPct").textContent = st.pct.toFixed(1) + "%";
+    $("detailBar").style.width = st.pct.toFixed(1) + "%";
+  }).catch(function () { $("detailWeth").textContent = "unavailable"; });
+  callUint(it.token, SEL.decimals).catch(function () { return 9n; }).then(function (dec) {
+    return indicative(it.curve, Number(dec), it.symbol);
+  }).then(function (txt) { $("detailPrice").textContent = txt ? txt + " (indicative)" : "unavailable"; });
+  $("detailPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function discover() {
   rpc("eth_blockNumber", []).then(function (bnHex) {
     var bn = BigInt(bnHex);
@@ -1072,35 +1331,33 @@ function discover() {
     }]).then(function (logs) {
       $("statLaunches").textContent = logs.length.toString();
       var recent = logs.slice(-12).reverse();
+      lastLaunches = logs.slice().reverse().map(parseLaunchLog);
+      renderTicker(lastLaunches); renderFeed(lastLaunches);
       $("discoverHint").textContent = logs.length
         ? "From blocks " + from.toString() + "–" + bn.toString() + ". Tap a card to trade."
         : "No launches in the last 10,000 blocks.";
       var grid = $("launchGrid");
       grid.textContent = "";
-      recent.forEach(function (log) {
-        var token = wordAddr(log.topics[1].slice(2));
-        var curve = wordAddr(log.topics[2].slice(2));
-        var creator = wordAddr(log.topics[3].slice(2));
-        var ws = words(log.data);
-        var configId = wordUint(ws[0]);
-        var meta = parseMetadata(decString("0x" + ws.slice(3).join("")));
+      recent.forEach(function (log, idx) {
+        var it = parseLaunchLog(log);
+        var token = it.token, curve = it.curve, creator = it.creator;
+        var configId = BigInt(it.configId);
+        var meta = { name: it.name, symbol: it.symbol, image: it.image };
         var card = document.createElement("button");
         card.type = "button"; card.className = "launch";
         card.dataset.block = BigInt(log.blockNumber).toString();
         card.dataset.grad = "0"; card.dataset.weth = "0";
         card.dataset.search = ((meta.name||"")+" "+(meta.symbol||"")+" "+token+" "+curve).toLowerCase();
-        var hue = hueOf(token);
+        card.style.setProperty("--d", (idx * 70) + "ms");
         var banner = document.createElement("div"); banner.className = "banner";
-        banner.style.background = "linear-gradient(135deg,hsl("+hue+",72%,34%),hsl("+((hue+70)%360)+",78%,20%))";
+        var art = genBanner(banner, token, meta.symbol, meta.name);
         if (meta.image && /^(https:\/\/|data:image\/)/.test(meta.image)) {
           var img = document.createElement("img"); img.src = meta.image; img.alt = "";
           img.loading = "lazy";
-          img.onerror = function () { img.remove(); banner.insertBefore(initials, badge); };
+          img.onerror = function () { img.remove(); art.style.display = ""; };
+          img.onload = function () { art.style.display = "none"; };
           banner.appendChild(img);
         }
-        var initials = document.createElement("div"); initials.className = "initials";
-        initials.textContent = (meta.symbol || meta.name || "?").slice(0, 2).toUpperCase();
-        if (!banner.querySelector("img")) banner.appendChild(initials);
         var badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "Reading…";
         banner.appendChild(badge);
         card.appendChild(banner);
@@ -1117,21 +1374,29 @@ function discover() {
         var prog = document.createElement("div"); prog.className = "progress";
         var bar = document.createElement("div"); prog.appendChild(bar);
         body.appendChild(prog);
+        var price = document.createElement("div"); price.className = "price hidden";
+        body.appendChild(price);
         var foot = document.createElement("div"); foot.className = "foot";
         foot.textContent = "Reading curve…";
         body.appendChild(foot);
         card.appendChild(body);
-        card.addEventListener("click", function () {
-          $("curveInput").value = curve;
-          loadCurve(curve, false);
-          $("tradeH").scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+        card.addEventListener("click", function () { openDetail(it); });
         grid.appendChild(card);
         Promise.all([
           callUint(curve, SEL.status),
           callUint(curve, SEL.quoteReserve),
-          callUint(curve, SEL.migQuote)
+          callUint(curve, SEL.migQuote),
+          callUint(token, SEL.decimals).catch(function () { return 9n; })
         ]).then(function (r) {
+          if (Number(r[0]) === 1) {
+            indicative(curve, Number(r[3]), meta.symbol).then(function (txt) {
+              if (!txt) return;
+              price.textContent = txt;
+              var ind = document.createElement("span"); ind.className = "ind"; ind.textContent = " · indicative";
+              price.appendChild(ind);
+              price.classList.remove("hidden");
+            });
+          }
           var pct = r[2] > 0n ? Math.min(100, Number(r[1] * 10000n / r[2]) / 100) : 0;
           bar.style.width = pct.toFixed(1) + "%";
           card.dataset.grad = pct.toFixed(2);
@@ -1195,7 +1460,23 @@ function init() {
     state.feeVault = fv;
     $("feeVaultAddr").textContent = fv;
   }).catch(function () { $("feeVaultAddr").textContent = "unavailable"; });
+  $("featuredTrade").addEventListener("click", function () {
+    openDetail({ token: GPUMP_TOKEN, curve: GPUMP_CURVE, creator: "", configId: "279",
+      name: "GIWA PUMP", symbol: "GPUMP", image: "", block: "" });
+  });
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var txt = $(btn.dataset.copy).textContent;
+      if (navigator.clipboard && txt) {
+        navigator.clipboard.writeText(txt).then(function () {
+          btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+        }).catch(function () {});
+      }
+    });
+  });
+  loadFeatured();
   discover();
+  setInterval(refreshFeedOnly, 30000);
 }
 document.addEventListener("DOMContentLoaded", init);
 </script>

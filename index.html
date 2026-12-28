@@ -315,16 +315,16 @@
     <div class="kv"><span class="k">ConfigRegistry V4</span><span class="v mono">0x6d043014972b87406C4757a5f2d655A24e0b0aF9</span></div>
     <div class="kv"><span class="k">FeeVault</span><span class="v mono" id="feeVaultAddr">reading from factory…</span></div>
     <div class="kv"><span class="k">WETH</span><span class="v mono">0x4200000000000000000000000000000000000006</span></div>
-    <p>Built with the Ammora SDK deployment catalog (<span class="mono">@ammora-protocol/sdk@0.3.9</span>, auto-route generation) — calldata encodings verified byte-identical to the SDK, and Config cloning, launch and quotes simulated on-chain before shipping. Config #6 is quarantined by Ammora's graduation-readiness notice and is blocked here. Testnet only: GIWA Sepolia ETH, WETH and launched tokens have no monetary value. <a href="https://ammora.org/builders" target="_blank" rel="noopener">Builder program</a> · <a href="https://ammora-docs.vercel.app/guides/launchpad" target="_blank" rel="noopener">Launchpad guide</a> · <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">Explorer</a></p>
+    <p>Built with the Ammora SDK deployment catalog (<span class="mono">@ammora-protocol/sdk@0.4.4</span>, auto-route generation) — calldata encodings verified byte-identical to the SDK, and Config cloning, launch and quotes re-simulated on-chain 28 Dec 2026 against SDK 0.4.4 (createConfig clone of templates #10/#178, createLaunch, buy/sell quotes — all passed; manual calldata byte-identical to SDK 0.4.4 encoding). Config #6 is quarantined by Ammora's graduation-readiness notice and is blocked here. Testnet only: GIWA Sepolia ETH, WETH and launched tokens have no monetary value. <a href="https://ammora.org/builders" target="_blank" rel="noopener">Builder program</a> · <a href="https://ammora-docs.vercel.app/guides/launchpad" target="_blank" rel="noopener">Launchpad guide</a> · <a href="https://sepolia-explorer.giwa.io" target="_blank" rel="noopener">Explorer</a></p>
   </footer>
 </div>
 <script>
 "use strict";
 /* ============ Ammora Launchpad — GIWA Sepolia (91342) ============
    Reads: public JSON-RPC. Writes: the visitor's own wallet (EIP-1193).
-   Contracts: Ammora SDK 0.3.9 auto-route deployment catalog.
-   Encodings verified byte-identical to the SDK (createConfig clone,
-   createLaunch, swapExactInput) and simulated on-chain 9 Dec 2026. */
+   Contracts: Ammora SDK 0.4.4 pinned deployment catalog (auto-route generation, unchanged from 0.3.9).
+   Encodings verified byte-identical to SDK 0.4.4 (createConfig clone,
+   createLaunch, swapExactInput); simulated on-chain 28 Dec 2026. */
 var RPC = "https://sepolia-rpc.giwa.io";
 var EXPLORER = "https://sepolia-explorer.giwa.io";
 var CHAIN_ID = 91342, CHAIN_HEX = "0x164ce";
@@ -613,7 +613,7 @@ function createMyConfig() {
         padAddr(state.account) + padUint(BigInt(tpl.segments.length / 3)) +
         tpl.segments.join("");
       return simulate(REGISTRY, data, 0n).then(function () {
-        setStatus("configStatus", "info", "Simulation passed. Confirm Config creation in your wallet…");
+        setStatus("configStatus", "info", "Transaction plan: createConfig on registry " + REGISTRY + " · clone template #" + templateId + " · curve fee " + (Number(feeBps)/100).toFixed(2) + "% · partner/leftover/LP recipients = your wallet · value 0 ETH. Simulation passed — confirm in your wallet only if this plan is correct.");
         return sendTx(REGISTRY, data, 0n);
       }).then(function (hash) {
         setStatus("configStatus", "info", "Config transaction sent: " + hash + "\nWaiting for receipt…");
@@ -699,7 +699,7 @@ function launchToken() {
       padUint(state.configId) + s1 + s2 + s3;
     var fee = state.config ? state.config.poolFee : 0n;
     return simulate(FACTORY, data, fee).then(function () {
-      setStatus("launchStatus", "info", "Simulation passed. Confirm the launch in your wallet…");
+      setStatus("launchStatus", "info", "Transaction plan: createLaunch on factory " + FACTORY + " · Config #" + state.configId + " · token " + name + " ($" + symbol + ") · pool creation fee " + fmtUnits(fee, 18, 6) + " ETH. Simulation passed — confirm in your wallet only if this plan is correct.");
       return sendTx(FACTORY, data, fee);
     }).then(function (hash) {
       setStatus("launchStatus", "info", "Launch sent: " + hash + "\nWaiting for receipt…");

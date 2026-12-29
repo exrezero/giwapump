@@ -620,7 +620,7 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="kv"><span class="k">Curve</span><span class="v mono"><span id="detailCurve">—</span><button type="button" class="copybtn" data-copy="detailCurveFull">Copy</button></span></div>
       <div class="kv"><span class="k">Config</span><span class="v" id="detailConfig">—</span></div>
       <div class="kv"><span class="k">Creator</span><span class="v mono" id="detailCreator">—</span></div>
-      <div class="kv"><span class="k">WETH in curve</span><span class="v" id="detailWeth">—</span></div>
+      <div class="kv"><span class="k" id="detailWethLabel">WETH in curve</span><span class="v" id="detailWeth">—</span></div>
       <div class="kv"><span class="k">Indicative price</span><span class="v" id="detailPrice">—</span></div>
 
       <div class="kv"><span class="k">Graduation threshold</span><span class="v" id="detailThreshold">—</span></div>
@@ -637,7 +637,7 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="row" style="justify-content:space-between"><b style="font-size:.92rem">Price history</b><span class="hint" id="detailChartMeta" style="margin:0">from trade events · last 10k blocks</span></div>
       <div id="detailChart"><p class="hint">Open a token to load its trade history.</p></div>
     </div>
-    <p class="hint">Trade panel below is loaded with this curve — quotes, fees and minimum received update there before you sign.</p>
+    <p class="hint" id="detailTradeNote">Trade panel below is loaded with this token — quotes, fees and minimum received update there before you sign.</p>
   </section>
 
   <div class="grid">
@@ -743,6 +743,7 @@ document.addEventListener("DOMContentLoaded",function(){
         </div>
 
         <div id="swapBox">
+          <p class="hint" id="tradeRoute" style="margin:0 0 8px;font-weight:700"></p>
           <div class="seg" role="group" aria-label="Trade direction">
             <button type="button" id="buyTab" aria-pressed="true">Buy</button>
             <button type="button" id="sellTab" aria-pressed="false">Sell</button>
@@ -919,6 +920,7 @@ var SEL = {
   creator: "0x02d05d3f", configId: "0xb564eb27", baseReserve: "0xdfdf2a72",
   quoteReserve: "0x9da771f4", migQuote: "0x99d57f8b", migBase: "0xf77cbb56",
   canonicalPool: "0x3cee0be3", currentFeeBps: "0x975f8f46",
+  poolQuote: "0xfc521e91", poolSwap: "0xb26aefb9", /* ARL pool quoteExactIn/swapExactIn, proven */
   /* erc20 + weth + feevault */
   name: "0x06fdde03", symbol: "0x95d89b41", decimals: "0x313ce567",
   totalSupply: "0x18160ddd", balanceOf: "0x70a08231",
@@ -996,13 +998,30 @@ function addrLink(a) { return EXPLORER + "/address/" + a; }
 
 /* ---------- RPC ---------- */
 var rpcId = 1;
-function rpcFetch(method, params) {
+function rpcFetch(method, params, attempt) {
+  attempt = attempt || 0;
   return fetch(RPC, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method: method, params: params })
-  }).then(function (r) { return r.json(); }).then(function (j) {
-    if (j.error) throw new Error(j.error.message || "RPC error");
-    return j.result;
+  }).then(function (r) {
+    if ((r.status === 429 || r.status >= 500) && attempt < 3)
+      return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1) * (attempt + 1)); })
+        .then(function () { return rpcFetch(method, params, attempt + 1); });
+    return r.json();
+  }).then(function (j) {
+    if (j && j.error) {
+      var msg = j.error.message || "RPC error";
+      if (/rate limit|too many|over capacity/i.test(msg) && attempt < 3)
+        return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1) * (attempt + 1)); })
+          .then(function () { return rpcFetch(method, params, attempt + 1); });
+      throw new Error(msg);
+    }
+    return j ? j.result : j;
+  }).catch(function (e) {
+    if (attempt < 3 && /failed to fetch|network|rate limit|too many/i.test(String(e && e.message || e)))
+      return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1) * (attempt + 1)); })
+        .then(function () { return rpcFetch(method, params, attempt + 1); });
+    throw e;
   });
 }
 function rpc(method, params) {
@@ -1330,12 +1349,24 @@ function loadCurve(input, quiet) {
       ethCall(c, SEL.quoteExactInput + padUint(1000000000000000n) + padUint(0n))
         .then(function (r) { return wordUint(words(r)[1]); }).catch(function () { return null; })
     ]).then(function (r) {
+      /* Migrated: curve is empty — price/reserves come from the ARL pool. */
+      if (Number(r[0]) === 3 && r[7] !== ZERO) {
+        return Promise.all([
+          ethCall(r[7], SEL.poolQuote + padAddr(WETH) + padUint(1000000000000000n))
+            .then(function (q) { return wordUint(words(q)[0]); }).catch(function () { return null; }),
+          callUint(WETH, SEL.balanceOf + padAddr(r[7])).catch(function () { return null; }),
+          callUint(t, SEL.balanceOf + padAddr(r[7])).catch(function () { return null; })
+        ]).then(function (pq) { r.push(pq[0], pq[1], pq[2]); return r; });
+      }
+      r.push(null, null, null); return r;
+    }).then(function (r) {
       state.curve = {
         addr: c, token: t, status: Number(r[0]), configId: r[1],
         creator: r[2], baseReserve: r[3], quoteReserve: r[4],
         migQuote: r[5], feeBps: Number(r[6]), pool: r[7],
         name: r[8], symbol: r[9], decimals: Number(r[10]),
-        priceOutPerMilliWeth: r[11],
+        priceOutPerMilliWeth: r[11] || r[12],
+        poolWeth: r[13], poolToken: r[14],
         tokenBal: null, claimWeth: null, claimToken: null
       };
       renderCurve();
@@ -1360,26 +1391,35 @@ function renderCurve() {
   $("curvePrice").textContent = c.priceOutPerMilliWeth
     ? "1 WETH ≈ " + fmtUnits(c.priceOutPerMilliWeth * 1000n, c.decimals, 2) + " " + (c.symbol || "tokens")
     : "—";
-  $("curveReserves").textContent =
-    fmtUnits(c.baseReserve, c.decimals, 2) + " " + (c.symbol || "tokens") +
-    " · " + fmtUnits(c.quoteReserve, 18, 6) + " WETH";
-  $("curveFee").textContent = (c.feeBps / 100).toFixed(2) + "%";
+  $("curveReserves").textContent = c.status === 3 && c.pool !== ZERO
+    ? (c.poolToken !== null && c.poolToken !== undefined
+        ? fmtUnits(c.poolToken, c.decimals, 2) + " " + (c.symbol || "tokens") +
+          " · " + fmtUnits(c.poolWeth, 18, 6) + " WETH (pool)"
+        : "in ARL pool " + shortAddr(c.pool))
+    : fmtUnits(c.baseReserve, c.decimals, 2) + " " + (c.symbol || "tokens") +
+      " · " + fmtUnits(c.quoteReserve, 18, 6) + " WETH";
+  $("curveFee").textContent = c.status === 3 ? "1.00% (pool)" : (c.feeBps / 100).toFixed(2) + "%";
   $("curveCreator").textContent = shortAddr(c.creator);
   $("curveToken").textContent = shortAddr(c.token);
   $("curveAddr").textContent = shortAddr(c.addr);
   $("poolRow").classList.toggle("hidden", c.pool === ZERO);
   if (c.pool !== ZERO) $("curvePool").textContent = shortAddr(c.pool);
-  var pct = c.migQuote > 0n
+  var pct = c.status >= 2 ? 100 : c.migQuote > 0n
     ? Math.min(100, Number(c.quoteReserve * 10000n / c.migQuote) / 100) : 0;
   $("gradBar").style.width = pct.toFixed(1) + "%";
   $("gradPct").textContent = pct.toFixed(1) + "%";
   $("gradHint").textContent = c.status === 3
-    ? "Graduated — trading continues on the ARL pool."
+    ? "Graduated — trading via pool (migrated), not the bonding curve."
     : c.status === 2
       ? "Curve filled. Anyone can now run the migration transaction."
       : fmtUnits(c.quoteReserve, 18, 6) + " of " + fmtUnits(c.migQuote, 18, 6) +
         " WETH quote reserve needed to graduate.";
-  $("swapBox").classList.toggle("hidden", c.status !== 1);
+  var canTrade = c.status === 1 || (c.status === 3 && c.pool !== ZERO);
+  $("swapBox").classList.toggle("hidden", !canTrade);
+  var route = $("tradeRoute");
+  if (route) route.textContent = c.status === 3
+    ? "Trading via pool (migrated) · " + shortAddr(c.pool)
+    : "Trading via bonding curve";
   $("migrateRow").classList.toggle("hidden", c.status !== 2);
   $("claimSym").textContent = c.symbol || "token";
   updateAmtHint();
@@ -1441,7 +1481,7 @@ function requestQuote() {
 function doQuote() {
   var c = state.curve;
   state.quote = null;
-  if (!c || c.status !== 1) return;
+  if (!c || !(c.status === 1 || (c.status === 3 && c.pool !== ZERO))) return;
   var buy = state.dir === "buy";
   var amt = parseAmt($("amtIn").value, buy ? 18 : c.decimals);
   var btn = $("swapBtn");
@@ -1451,12 +1491,17 @@ function doQuote() {
     btn.disabled = true; btn.textContent = "Enter an amount";
     return;
   }
-  ethCall(c.addr, SEL.quoteExactInput + padUint(amt) + padUint(buy ? 0n : 1n)).then(function (r) {
+  var migrated = c.status === 3;
+  var quoteCall = migrated
+    ? ethCall(c.pool, SEL.poolQuote + padAddr(buy ? WETH : c.token) + padUint(amt))
+    : ethCall(c.addr, SEL.quoteExactInput + padUint(amt) + padUint(buy ? 0n : 1n));
+  quoteCall.then(function (r) {
     var ws = words(r);
-    var q = {
-      amtIn: amt, amountIn: wordUint(ws[0]), amountOut: wordUint(ws[1]),
-      amountLeft: wordUint(ws[2]), fee: wordUint(ws[4])
-    };
+    var q = migrated
+      ? { amtIn: amt, amountIn: amt, amountOut: wordUint(ws[0]),
+          amountLeft: 0n, fee: ws.length > 1 ? wordUint(ws[1]) : 0n, pool: true }
+      : { amtIn: amt, amountIn: wordUint(ws[0]), amountOut: wordUint(ws[1]),
+          amountLeft: wordUint(ws[2]), fee: wordUint(ws[4]), pool: false };
     var slip = BigInt($("slipSel").value);
     q.minOut = q.amountOut * (10000n - slip) / 10000n;
     state.quote = q;
@@ -1491,26 +1536,31 @@ function doSwap() {
   }
   var buy = state.dir === "buy";
   var tokenIn = buy ? WETH : c.token;
+  var migrated = c.status === 3 && c.pool !== ZERO;
+  var spender = migrated ? c.pool : c.addr;
   state.busy = true;
   $("swapBtn").disabled = true;
   setStatus("tradeStatus", "info", "Checking allowance…");
-  callUint(tokenIn, SEL.allowance + padAddr(state.account) + padAddr(c.addr)).then(function (allow) {
+  callUint(tokenIn, SEL.allowance + padAddr(state.account) + padAddr(spender)).then(function (allow) {
     if (allow >= q.amtIn) return null;
-    var approveData = SEL.approve + padAddr(c.addr) + padUint(q.amtIn);
+    var approveData = SEL.approve + padAddr(spender) + padUint(q.amtIn);
     return simulate(tokenIn, approveData, 0n).then(function () {
       setStatus("tradeStatus", "info",
         "Step 1 of 2 — approve exactly " + fmtUnits(q.amtIn, buy ? 18 : c.decimals, 8) +
-        " " + (buy ? "WETH" : (c.symbol || "tokens")) + " to the curve…");
+        " " + (buy ? "WETH" : (c.symbol || "tokens")) + (migrated ? " to the pool…" : " to the curve…"));
       return sendTx(tokenIn, approveData, 0n);
     }).then(function (hash) { return waitReceipt(hash); });
   }).then(function () {
     var deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
-    var data = SEL.swapExactInput + padUint(q.amtIn) + padUint(q.minOut) +
-      padUint(buy ? 0n : 1n) + padUint(q.amountLeft > 0n ? 1n : 0n) +
-      padAddr(state.account) + padUint(deadline);
-    return simulate(c.addr, data, 0n).then(function () {
+    var data = migrated
+      ? SEL.poolSwap + padAddr(tokenIn) + padUint(q.amtIn) + padUint(q.minOut) +
+        padAddr(state.account) + padUint(deadline)
+      : SEL.swapExactInput + padUint(q.amtIn) + padUint(q.minOut) +
+        padUint(buy ? 0n : 1n) + padUint(q.amountLeft > 0n ? 1n : 0n) +
+        padAddr(state.account) + padUint(deadline);
+    return simulate(spender, data, 0n).then(function () {
       setStatus("tradeStatus", "info", "Simulation passed. Confirm the swap in your wallet…");
-      return sendTx(c.addr, data, 0n);
+      return sendTx(spender, data, 0n);
     });
   }).then(function (hash) {
     setStatus("tradeStatus", "info", "Swap sent: " + hash + "\nWaiting for receipt…");
@@ -1663,14 +1713,25 @@ function indicative(curve, decimals, symbol) {
       var out = wordUint(words(r)[1]);
       if (!out) return null;
       return "0.001 WETH≈" + fmtCompact(out, decimals) + (symbol ? " " + symbol : "");
-    }).catch(function () { return null; });
+    }).catch(function () {
+      /* Migrated curve quotes revert — quote the ARL pool instead. */
+      return callAddr(curve, SEL.canonicalPool).then(function (pool) {
+        if (!pool || pool === ZERO) return null;
+        return ethCall(pool, SEL.poolQuote + padAddr(WETH) + padUint(1000000000000000n))
+          .then(function (r) {
+            var out = wordUint(words(r)[0]);
+            return out ? "0.001 WETH≈" + fmtCompact(out, decimals) + (symbol ? " " + symbol : "") + " (pool)" : null;
+          });
+      }).catch(function () { return null; });
+    });
 }
 function curveStats(curve) {
   return Promise.all([
     callUint(curve, SEL.status), callUint(curve, SEL.quoteReserve), callUint(curve, SEL.migQuote)
   ]).then(function (r) {
     return { status: Number(r[0]), quoteReserve: r[1], migQuote: r[2],
-      pct: r[2] > 0n ? Math.min(100, Number(r[1] * 10000n / r[2]) / 100) : 0 };
+      pct: Number(r[0]) >= 2 ? 100
+        : r[2] > 0n ? Math.min(100, Number(r[1] * 10000n / r[2]) / 100) : 0 };
   });
 }
 function badgeFor(el, st) {
@@ -1769,11 +1830,26 @@ function openDetail(it) {
   $("detailGradPct").textContent = "—"; $("detailBar").style.width = "0%";
   $("curveInput").value = it.curve;
   loadCurve(it.curve, false);
+  if (!it.creator) callAddr(it.curve, SEL.creator).then(function (cr) {
+    if (cr && cr !== ZERO) $("detailCreator").textContent = shortAddr(cr);
+  }).catch(function () {});
   curveStats(it.curve).then(function (st) {
     badgeFor($("detailStatus"), st.status);
-    $("detailWeth").textContent = fmtUnits(st.quoteReserve, 18, 6) + " WETH";
     $("detailGradPct").textContent = st.pct.toFixed(1) + "%";
     $("detailBar").style.width = st.pct.toFixed(1) + "%";
+    if (st.status === 3) {
+      $("detailWethLabel").textContent = "WETH in pool";
+      $("detailTradeNote").textContent =
+        "Migrated token — the trade panel below trades via the ARL pool, not the empty bonding curve.";
+      return callAddr(it.curve, SEL.canonicalPool).then(function (pool) {
+        if (!pool || pool === ZERO) { $("detailWeth").textContent = "unavailable"; return; }
+        return callUint(WETH, SEL.balanceOf + padAddr(pool)).then(function (bal) {
+          $("detailWeth").textContent = fmtUnits(bal, 18, 6) + " WETH";
+        });
+      });
+    }
+    $("detailWethLabel").textContent = "WETH in curve";
+    $("detailWeth").textContent = fmtUnits(st.quoteReserve, 18, 6) + " WETH";
   }).catch(function () { $("detailWeth").textContent = "unavailable"; });
   callUint(it.token, SEL.decimals).catch(function () { return 9n; }).then(function (dec) {
     return indicative(it.curve, Number(dec), it.symbol);
@@ -2216,6 +2292,9 @@ function fmtPrice(p){
 }
 function loadDetailExtras(token,curve){
   if(!token||!curve)return;
+  callAddr(curve,SEL.creator).then(function(cr){
+    if(cr&&cr.toLowerCase()!==ZERO)el("detailCreator").textContent=shortAddr(cr);
+  }).catch(function(){});
   curveStats(curve).then(function(st){
     el("detailThreshold").textContent=fmtUnits(st.migQuote,18,6)+" WETH ("+st.pct.toFixed(1)+"% reached)";
   }).catch(function(){el("detailThreshold").textContent="unavailable";});
@@ -2274,6 +2353,9 @@ function loadChart(token,curve,pool){
     meta.textContent=pts.length+" trades (10k blocks) · "+fmtPrice(min)+" – "+fmtPrice(max)+" WETH/token";
   }).catch(function(){
     box.innerHTML='<p class="hint">Price history unavailable from the RPC right now.</p>';
+    var rb=document.createElement("button");rb.type="button";rb.textContent="Retry";
+    rb.addEventListener("click",function(){loadChart(token,curve,pool);});
+    box.appendChild(rb);
   });
 }
 var lastDetailKey="";
@@ -2761,6 +2843,14 @@ function renderMarket(){
           .then(function(r){return wordUint(words(r)[1]);}).catch(function(){return null;}),
         callAddr(it.curve,SEL.canonicalPool).catch(function(){return ZERO;})
       ]).then(function(r){
+        var dec=Number(r[1]),out=r[3];
+        if((!out||out===0n)&&r[4]&&r[4]!==ZERO){
+          return ethCall(r[4],SEL.poolQuote+padAddr(WETH)+padUint(1000000000000000n))
+            .then(function(q){r[3]=wordUint(words(q)[0]);return r;})
+            .catch(function(){return r;});
+        }
+        return r;
+      }).then(function(r){
         var dec=Number(r[1]),out=r[3];
         var price=(out&&out>0n)?0.001/(Number(out)/Math.pow(10,dec)):null;
         var mcap=(price&&r[2])?price*(Number(r[2])/Math.pow(10,dec)):null;

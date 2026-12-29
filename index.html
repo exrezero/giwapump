@@ -3019,5 +3019,236 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
+<style>
+/* ===== desktop polish (30 Dec 2026): min-width only, mobile untouched ===== */
+@media (min-width:1024px){
+  :root{--muted:#c6cfee}
+  .wrap{max-width:1440px;padding:20px 32px 56px}
+  .hint,.card .sub,.feed .sub,label,.hstat .k,.hstat .s,.launch .meta,.feed-item .fmeta,
+  .trend-meta,.pf-meta,.tf-meta,.kv .k,footer,.mkt-sub{color:var(--muted)}
+  .hero{padding:30px 40px 26px}
+  .hero-icon{width:88px;height:88px;margin-bottom:14px}
+  .hero h1{font-size:clamp(2.4rem,3.6vw,3.2rem)}
+  .hero p{font-size:1rem}
+  .hero-stats{grid-template-columns:repeat(4,1fr);max-width:1100px;margin-left:auto;margin-right:auto}
+  .mainnav{max-width:980px;margin-left:auto;margin-right:auto}
+  /* Home: trending + live trades side by side */
+  .home-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .home-cols>.card{margin-top:18px;height:100%}
+  .trend-row{grid-template-columns:36px 40px minmax(0,1fr) auto}
+  .tf-item{grid-template-columns:auto 40px minmax(0,1fr) auto}
+  .row-ava{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:.78rem;color:#fff;flex:none;
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee)}
+  /* King of the Hill filled panel */
+  .koth{padding:24px 28px}
+  .koth-body{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:22px;align-items:center}
+  .koth-ava{width:96px;height:96px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+    font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:1.7rem;color:#fff;position:relative;
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee);box-shadow:0 12px 34px rgba(139,92,246,.45)}
+  .koth-ava .koth-crown{position:absolute;top:-16px;right:-10px;width:34px;height:34px;border-radius:50%;
+    background:rgba(20,16,48,.95);border:1px solid rgba(216,198,144,.7);display:flex;align-items:center;justify-content:center}
+  .koth-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .koth-metric{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:14px;padding:8px 14px;min-width:150px}
+  .koth-metric .k{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .koth-metric .v{font-weight:800;font-size:1rem}
+  .koth-prog{margin-top:12px;max-width:640px}
+  .koth .skel{min-height:96px!important}
+  /* Market balanced table */
+  .mkt-controls{justify-content:flex-end}
+  .mkt-controls select{flex:0 0 260px}
+  .mkt-controls button{flex:0 0 auto;padding:0 22px}
+  .mkt-head,.mkt-row{grid-template-columns:minmax(200px,1.5fr) 120px minmax(170px,1.1fr) minmax(140px,.9fr) minmax(140px,.9fr) minmax(150px,1fr);gap:14px}
+  .mkt-num{white-space:normal;overflow-wrap:anywhere}
+  .mkt-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+  .mkt-prog{display:block;height:7px;border-radius:999px;background:rgba(167,139,250,.22);
+    border:1px solid rgba(167,139,250,.45);overflow:hidden;margin-top:6px}
+  .mkt-prog i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#22d3ee)}
+  /* Swap two columns */
+  .swap-layout{display:grid;grid-template-columns:minmax(0,600px) minmax(300px,420px);gap:18px;justify-content:center;align-items:start}
+  .swap-card{max-width:none;width:100%}
+  .swap-aside{position:sticky;top:16px}
+  #swapSection .section-head,#swapSection>.hint{max-width:1038px;margin-left:auto;margin-right:auto}
+  /* Create two columns */
+  .create-preview{align-self:start;position:sticky;top:16px}
+  .create-preview .cp-ava{width:84px;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:1.5rem;color:#fff;overflow:hidden;
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee)}
+  .create-preview .cp-ava img{width:100%;height:100%;object-fit:cover}
+  /* Graduation grid */
+  #gradList{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  #gradList .grad-row{margin-top:0;height:100%;align-content:start;padding:18px}
+  /* Portfolio two columns */
+  .pf-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start;margin-top:8px}
+  .pf-cols>.card{margin-top:0!important}
+  .pf-right{display:grid;gap:18px}
+  .pf-right>.card{margin-top:0!important}
+  .discover-layout{grid-template-columns:1fr 360px}
+  .launches{grid-template-columns:repeat(3,1fr)}
+  .discover-layout .launches{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1024px) and (max-width:1280px){
+  #gradList{grid-template-columns:repeat(2,1fr)}
+  .discover-layout .launches{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+<script>
+/* ===== desktop polish helpers (display only) ===== */
+(function(){
+"use strict";
+function el(id){return document.getElementById(id);}
+function initials(t){t=(t||"").replace(/^\$/,"").trim();return t?t.slice(0,2).toUpperCase():"◆";}
+function hue(t){var h=0;for(var i=0;i<(t||"").length;i++)h=(h*31+t.charCodeAt(i))%360;return h;}
+function ava(text,cls){var s=document.createElement("span");s.className=cls||"row-ava";
+  s.style.background="linear-gradient(135deg,hsl("+hue(text)+",74%,42%),hsl("+((hue(text)+72)%360)+",80%,26%))";
+  s.textContent=initials(text);return s;}
+var crownSvg='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18h18M4 17l-1.2-9L8 12l4-7 4 7 5.2-4L20 17H4z" fill="#d8c690" stroke="#d8c690" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+function wrapHomeCols(){
+  var tr=el("trendingSection"),tf=el("tradeFeedSection");
+  if(!tr||!tf||tr.parentNode.classList.contains("home-cols"))return;
+  var w=document.createElement("div");w.className="home-cols";
+  tr.parentNode.insertBefore(w,tr);w.appendChild(tr);w.appendChild(tf);
+}
+function enhanceKoth(){
+  var body=el("kothBody");if(!body)return;
+  var wrap=body.querySelector(".koth-body");
+  if(!wrap||wrap.dataset.desk)return;
+  var grow=wrap.querySelector(".grow");if(!grow)return;
+  var nameEl=grow.firstChild,meta=grow.querySelector(".hint");
+  var name=nameEl?nameEl.textContent:"";
+  var metaTxt=meta?meta.textContent:"";
+  var weth=(metaTxt.match(/([\d.,]+)\s*WETH in curve/)||[])[1];
+  var pct=(metaTxt.match(/([\d.]+)% to graduation/)||[])[1];
+  var cfg=(metaTxt.match(/Config #(\d+)/)||[])[1];
+  wrap.dataset.desk="1";
+  var a=ava(name.replace(/^.*\$/,""),"koth-ava");
+  var cr=document.createElement("span");cr.className="koth-crown";cr.innerHTML=crownSvg;a.appendChild(cr);
+  wrap.insertBefore(a,grow);
+  if(meta)meta.style.display="none";
+  var m=document.createElement("div");m.className="koth-metrics";
+  function metric(k,v){if(!v)return;var d=document.createElement("div");d.className="koth-metric";
+    d.innerHTML='<span class="k"></span><span class="v"></span>';
+    d.querySelector(".k").textContent=k;d.querySelector(".v").textContent=v;m.appendChild(d);}
+  metric("WETH in curve",weth?weth+" WETH":null);
+  metric("To graduation",pct?pct+"%":null);
+  metric("Config",cfg?"#"+cfg:null);
+  grow.appendChild(m);
+  if(pct!==undefined&&pct!==null){
+    var p=document.createElement("div");p.className="progress koth-prog";
+    p.innerHTML='<div style="width:'+Math.max(0,Math.min(100,parseFloat(pct)))+'%"></div>';
+    grow.appendChild(p);
+  }
+  var h=document.querySelector("#kothSection h2 .crown");
+  if(h&&!h.dataset.svg){h.dataset.svg="1";h.innerHTML=crownSvg;h.style.verticalAlign="-4px";}
+}
+function addRowAvatars(){
+  document.querySelectorAll("#trendingList .trend-row").forEach(function(r){
+    if(r.dataset.ava)return;r.dataset.ava="1";
+    var sym=r.querySelector(".trend-sym");
+    r.insertBefore(ava(sym?sym.textContent:""),r.children[1]||null);
+  });
+  document.querySelectorAll("#tradeFeedList .tf-item").forEach(function(r){
+    if(r.dataset.ava)return;r.dataset.ava="1";
+    var sym=r.querySelector(".tf-sym");
+    r.insertBefore(ava(sym?sym.textContent:""),r.children[1]||null);
+  });
+}
+function fixTickerDesk(){
+  var items=(typeof lastLaunches!=="undefined"&&lastLaunches)?lastLaunches:[];
+  document.querySelectorAll("#tickerTrack .ti").forEach(function(span,i){
+    if(span.dataset.desk)return;span.dataset.desk="1";
+    var it=items.length?items[i%Math.min(items.length,14)]:null;
+    var b=span.querySelector("b");
+    span.childNodes.forEach(function(n){
+      if(n.nodeType===3){
+        var t=n.textContent.replace(/\s*launched\s*/g," ").trim();
+        if(!t||/^Unnamed$/i.test(t))t=it&&it.name?it.name:"";
+        n.textContent=t?" "+t+" ":" ";
+      }
+    });
+    if(b&&(!it||!it.symbol)&&it&&it.name)b.textContent=it.name;
+  });
+}
+function swapAside(){
+  var sec=el("swapSection"),card=sec?sec.querySelector(".swap-card"):null;
+  if(!sec||!card||sec.querySelector(".swap-layout"))return;
+  var w=document.createElement("div");w.className="swap-layout";
+  card.parentNode.insertBefore(w,card);w.appendChild(card);
+  var aside=document.createElement("aside");aside.className="card swap-aside";
+  aside.innerHTML="<h3 style='font-size:1.05rem'>Route &amp; fees</h3>"+
+    "<p class='sub'>Live summary of the swap on the left — quote, fee and minimum received update before you sign.</p>"+
+    "<div class='kv'><span class='k'>Pair</span><span class='v' id='dSwapPair'>—</span></div>"+
+    "<div class='kv'><span class='k'>Rate</span><span class='v' id='dSwapRate'>—</span></div>"+
+    "<div class='kv'><span class='k'>Pool fee</span><span class='v' id='dSwapFee'>—</span></div>"+
+    "<div class='kv'><span class='k'>Price impact</span><span class='v' id='dSwapImpact'>—</span></div>"+
+    "<div class='kv'><span class='k'>Minimum received</span><span class='v' id='dSwapMin'>—</span></div>"+
+    "<p class='hint'>ETH ↔ $tAMM routes via the verified Ammora native router; ETH ↔ WETH is wrap/unwrap 1:1 with no pool fee. Every swap is simulated with eth_call before your wallet signs. Testnet only.</p>";
+  w.appendChild(aside);
+}
+function mirrorSwap(){
+  function cp(from,to){var a=el(from),b=el(to);if(a&&b)b.textContent=a.textContent;}
+  cp("swapRate","dSwapRate");cp("swapFee","dSwapFee");cp("swapImpact","dSwapImpact");cp("swapMin","dSwapMin");
+  var p=el("swapPair"),d=el("dSwapPair");
+  if(p&&d)d.textContent=p.options[p.selectedIndex].textContent;
+}
+function createPreview(){
+  var grid=document.querySelector(".grid");
+  if(!grid||el("createPreview"))return;
+  var aside=document.createElement("aside");
+  aside.className="card create-preview hidden";aside.id="createPreview";
+  aside.innerHTML="<h3 style='font-size:1.05rem'>Token preview</h3>"+
+    "<p class='sub'>Live from your inputs — nothing is created until you confirm the transactions.</p>"+
+    "<div style='display:flex;gap:14px;align-items:center;margin-top:16px'>"+
+    "<div class='cp-ava' id='cpAva'>◆</div><div style='min-width:0'>"+
+    "<div id='cpName' style='font-family:Space Grotesk,sans-serif;font-weight:800;font-size:1.2rem'>Your token</div>"+
+    "<div id='cpSym' style='color:var(--teal);font-weight:800'>$SYMBOL</div></div></div>"+
+    "<p class='hint' id='cpDesc' style='margin-top:12px'>Description preview…</p>"+
+    "<div class='kv'><span class='k'>Template</span><span class='v' id='cpTpl'>—</span></div>"+
+    "<div class='kv'><span class='k'>Curve fee</span><span class='v' id='cpFee'>—</span></div>"+
+    "<div class='kv'><span class='k'>Fees go to</span><span class='v'>Your wallet</span></div>"+
+    "<p class='hint'>Step 1 creates your Config once; step 2 launches the token on its bonding curve. Both are simulated before signing.</p>";
+  grid.appendChild(aside);
+  function sync(){
+    var n=el("tokName"),s=el("tokSymbol"),d=el("tokDesc"),img=el("tokImage"),
+        tpl=el("templateSel"),fee=el("feeSel");
+    el("cpName").textContent=n&&n.value?n.value:"Your token";
+    el("cpSym").textContent="$"+(s&&s.value?s.value.toUpperCase():"SYMBOL");
+    el("cpDesc").textContent=d&&d.value?d.value:"Description preview…";
+    if(tpl)el("cpTpl").textContent=tpl.options[tpl.selectedIndex].textContent;
+    if(fee)el("cpFee").textContent=fee.options[fee.selectedIndex].textContent;
+    var box=el("cpAva");
+    if(img&&/^https?:\/\//.test(img.value)){
+      if(box.dataset.src!==img.value){box.dataset.src=img.value;
+        box.innerHTML="";var im=document.createElement("img");im.src=img.value;im.alt="";
+        im.onerror=function(){box.dataset.src="";box.textContent=initials(s&&s.value);};
+        box.appendChild(im);}
+    }else{box.dataset.src="";box.textContent=initials(s&&s.value);}
+    var onCreate=window.__gpPage==="create"&&window.innerWidth>=1024;
+    aside.classList.toggle("hidden",!onCreate);
+  }
+  ["tokName","tokSymbol","tokDesc","tokImage","templateSel","feeSel"].forEach(function(id){
+    var n=el(id);if(n){n.addEventListener("input",sync);n.addEventListener("change",sync);}
+  });
+  setInterval(sync,1200);sync();
+}
+function portfolioCols(){
+  var sec=el("portfolioSection");if(!sec||sec.querySelector(".pf-cols"))return;
+  var cards=sec.querySelectorAll(":scope > .card");
+  if(cards.length<3)return;
+  var w=document.createElement("div");w.className="pf-cols";
+  var right=document.createElement("div");right.className="pf-right";
+  sec.insertBefore(w,cards[0]);w.appendChild(cards[0]);
+  right.appendChild(cards[1]);right.appendChild(cards[2]);w.appendChild(right);
+}
+function tick(){wrapHomeCols();enhanceKoth();addRowAvatars();fixTickerDesk();swapAside();mirrorSwap();createPreview();portfolioCols();}
+document.addEventListener("DOMContentLoaded",function(){
+  tick();setInterval(tick,1500);
+  if(window.MutationObserver){var t;
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(tick,150);})
+      .observe(document.body,{childList:true,subtree:true});}
+});
+})();
+</script>
 </body>
 </html>

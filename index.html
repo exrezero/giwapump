@@ -496,6 +496,8 @@ document.addEventListener("DOMContentLoaded",function(){
   <nav class="mainnav" aria-label="Main">
     <button type="button" data-page="home" class="navtab active" aria-label="Home"><span class="nav-ico" aria-hidden="true">⌂</span><span class="nav-full">Home</span><span class="nav-short">Home</span></button>
     <button type="button" data-page="explore" class="navtab" aria-label="Explore"><span class="nav-ico" aria-hidden="true">◎</span><span class="nav-full">Explore</span><span class="nav-short">Explore</span></button>
+    <button type="button" data-page="market" class="navtab" aria-label="Market"><span class="nav-ico" aria-hidden="true">▦</span><span class="nav-full">Market</span><span class="nav-short">Market</span></button>
+    <button type="button" data-page="swap" class="navtab" aria-label="Swap"><span class="nav-ico" aria-hidden="true">⇄</span><span class="nav-full">Swap</span><span class="nav-short">Swap</span></button>
     <button type="button" data-page="create" class="navtab" aria-label="Create Token"><span class="nav-ico" aria-hidden="true">＋</span><span class="nav-full">Create Token</span><span class="nav-short">Create</span></button>
     <button type="button" data-page="graduation" class="navtab" aria-label="Graduation"><span class="nav-ico" aria-hidden="true">↗</span><span class="nav-full">Graduation</span><span class="nav-short">Graduate</span></button>
     <button type="button" data-page="portfolio" class="navtab" aria-label="Portfolio"><span class="nav-ico" aria-hidden="true">▣</span><span class="nav-full">Portfolio</span><span class="nav-short">Portfolio</span></button>
@@ -810,6 +812,63 @@ document.addEventListener("DOMContentLoaded",function(){
       <h3>Transaction history</h3>
       <p class="sub">Your curve + pool buy/sell trade events, last 10,000 blocks (RPC range limit), newest first.</p>
       <div id="pfHistory"><p class="hint">Connect your wallet to load your trades.</p></div>
+    </div>
+  </section>
+
+
+  <section id="marketSection" class="page-section hidden" aria-label="Market">
+    <div class="section-head"><h2>Market</h2></div>
+    <p class="hint">Latest launches plus featured $GPUMP / $GPUMP2, read live on-chain. Price and market cap are indicative (from a 0.001 WETH curve quote); volume is WETH trade volume from curve + pool events in the last 10,000 blocks. Tap a row to open trading.</p>
+    <div class="row" style="margin:12px 0">
+      <select id="marketSort" aria-label="Sort market" style="max-width:280px">
+        <option value="volume">Sort: Volume (10k blocks)</option>
+        <option value="mcap">Sort: Market cap</option>
+        <option value="price">Sort: Price</option>
+        <option value="progress">Sort: Graduation progress</option>
+      </select>
+      <button type="button" id="marketRefresh">Refresh</button>
+    </div>
+    <div class="card" style="padding:8px 14px">
+      <div class="mkt-head" aria-hidden="true"><span>Token</span><span>Price ≈</span><span>Mcap ≈</span><span>Volume</span><span>Grad.</span></div>
+      <div id="marketList"><p class="hint">Reading market…</p></div>
+    </div>
+  </section>
+
+  <section id="swapSection" class="page-section hidden" aria-label="Swap">
+    <div class="section-head"><h2>Swap</h2></div>
+    <p class="hint">ETH ↔ $tAMM via the verified Ammora native router; $GPUMP / $GPUMP2 via their ARL pools. Quote, fee and minimum received are shown before you sign, and every swap is simulated with eth_call first. Testnet only.</p>
+    <div class="card swap-card">
+      <label for="swapPair">Pair</label>
+      <select id="swapPair">
+        <option value="tamm">ETH ↔ $tAMM</option>
+        <option value="gpump">WETH ↔ $GPUMP</option>
+        <option value="gpump2">WETH ↔ $GPUMP2</option>
+      </select>
+      <div class="swap-box">
+        <div class="swap-row"><span class="hint" style="margin:0">You pay</span><span class="hint" id="swapBalIn" style="margin:0"></span></div>
+        <div class="swap-row"><input id="swapAmtIn" inputmode="decimal" placeholder="0.0" autocomplete="off" /><b id="swapSymIn">ETH</b></div>
+      </div>
+      <div class="swap-flip-row"><button type="button" id="swapFlip" aria-label="Flip direction">⇅ Flip</button></div>
+      <div class="swap-box">
+        <div class="swap-row"><span class="hint" style="margin:0">You receive (estimated)</span><span class="hint" id="swapBalOut" style="margin:0"></span></div>
+        <div class="swap-row"><span class="swap-out" id="swapAmtOut">—</span><b id="swapSymOut">$tAMM</b></div>
+      </div>
+      <div class="row" style="margin-top:12px;align-items:center">
+        <label for="swapSlip" style="margin:0">Slippage</label>
+        <select id="swapSlip" style="max-width:140px">
+          <option value="50">0.5%</option>
+          <option value="100" selected>1%</option>
+          <option value="200">2%</option>
+          <option value="500">5%</option>
+        </select>
+      </div>
+      <div class="kv"><span class="k">Rate</span><span class="v" id="swapRate">—</span></div>
+      <div class="kv"><span class="k">Pool fee (preview)</span><span class="v" id="swapFee">—</span></div>
+      <div class="kv"><span class="k">Price impact</span><span class="v" id="swapImpact">—</span></div>
+      <div class="kv"><span class="k">Minimum received</span><span class="v" id="swapMin">—</span></div>
+      <p class="hint" id="swapPlan">Enter an amount to see the transaction plan.</p>
+      <button type="button" id="swapGo" class="primary" style="width:100%" disabled>Enter an amount</button>
+      <p class="status" id="swapStatus" role="status"></p>
     </div>
   </section>
 
@@ -1890,12 +1949,14 @@ var createCard=grid?grid.children[0]:null, tradeCard=grid?grid.children[1]:null;
 var pages={
   home:[".hero","#kothSection","#trendingSection","#featuredCard","#featured2Card","#tradeFeedSection","#howHead",".how"],
   explore:["#discoverHead","#discoverHint",".discover-layout","#detailPanel"],
+  market:["#marketSection"],
+  swap:["#swapSection"],
   create:[],
   graduation:["#graduationSection"],
   portfolio:["#portfolioSection"]
 };
 var allSels=[".hero","#kothSection","#trendingSection","#featuredCard","#featured2Card","#tradeFeedSection","#howHead",".how","#discoverHead","#discoverHint",
-  ".discover-layout","#detailPanel","#graduationSection","#portfolioSection"];
+  ".discover-layout","#detailPanel","#graduationSection","#portfolioSection","#marketSection","#swapSection"];
 function show(page){
   allSels.forEach(function(sel){var el=q(sel);if(el)el.classList.add("hidden");});
   (pages[page]||[]).forEach(function(sel){var el=q(sel);if(el)el.classList.remove("hidden");});
@@ -1909,6 +1970,8 @@ function show(page){
   qa(".navtab").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-page")===page);});
   window.scrollTo({top:0,behavior:"smooth"});
   if(page==="graduation")renderGraduation();
+  if(page==="market"&&window.__renderMarket)window.__renderMarket();
+  if(page==="swap"&&window.__renderSwap)window.__renderSwap();
   if(page==="portfolio")renderPortfolio();
 }
 qa(".navtab").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-page"));});});
@@ -2562,6 +2625,322 @@ function dedupeCards(){
 }
 document.addEventListener("DOMContentLoaded",function(){
   dedupeCards();setInterval(dedupeCards,1500);
+});
+})();
+</script>
+
+<style>
+/* ===== Market + Swap tabs ===== */
+.mkt-head,.mkt-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr 1fr .8fr;gap:10px;align-items:center}
+.mkt-head{padding:10px 8px;color:var(--muted);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
+.mkt-row{width:100%;text-align:left;padding:12px 8px;border:none;border-bottom:1px dashed var(--border);background:none;color:inherit;cursor:pointer;font:inherit}
+.mkt-row:hover{background:rgba(124,58,237,.10)}
+.mkt-name{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkt-sub{display:block;color:var(--muted);font-size:.78rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkt-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.swap-card{max-width:560px}
+.swap-box{border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:12px;background:rgba(255,255,255,.03)}
+.swap-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.swap-box input{border:none;background:none;font-size:1.35rem;font-weight:700;padding:6px 0;width:100%}
+.swap-box input:focus{outline:none}
+.swap-out{font-size:1.35rem;font-weight:700;padding:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swap-flip-row{display:flex;justify-content:center;margin:8px 0 0}
+@media (max-width:640px){
+  .mainnav{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+  .navtab{padding:6px 1px!important}
+  .nav-short{font-size:.62rem}
+  .nav-ico{font-size:.95rem}
+  .mkt-head{display:none}
+  .mkt-row{grid-template-columns:minmax(0,1.6fr) 1fr 1fr;grid-template-areas:"name price mcap" "name vol grad";row-gap:2px}
+  .mkt-c-name{grid-area:name}.mkt-c-price{grid-area:price}.mkt-c-mcap{grid-area:mcap}
+  .mkt-c-vol{grid-area:vol}.mkt-c-grad{grid-area:grad}
+  .mkt-num{font-size:.85rem;text-align:right}
+  .mkt-num::before{content:attr(data-l) " ";color:var(--muted);font-size:.7rem}
+}
+</style>
+<script>
+/* ===== Market + Swap (verified routes only) =====
+   ETH<->$tAMM: pool quoteExactIn 0xfc521e91; router 0x4FC91b..C496
+   swapPoolExactInNative 0xdb73c039 (payable) / swapPoolExactInForNative
+   0xdfecc67d (approve exact first). Verified 30 Dec 2026 by quote +
+   eth_call simulation both directions (reverse reverts only on allowance).
+   GPUMP/GPUMP2: direct ARL pool swapExactIn 0xb26aefb9 with WETH/token
+   approve exact — the proven volume-round route. Router-native reverts
+   for ARL pools, so it is not used there. */
+(function(){
+"use strict";
+function el(id){return document.getElementById(id);}
+var TAMM="0x10B3Cc2fc981277Ada576891CF649D0ABA768B06";
+var TAMM_POOL="0x1EF92A6a9BB4bBed2b385Dd5E688F88e7965BCf8";
+var ROUTER="0x4FC91b90087288520A7bB4aA7Ab5441bb4E9C496";
+var GPUMP="0xaa53ea34a5250caf70e871a440eda49789a0d521";
+var GPUMP_POOL="0x0133d9529f1a651df09b8e04f5f5095223e8fa0e";
+var GPUMP_CURVE="0xf09d56f538d1c0d66da41d689876c90774d62907";
+var GPUMP2="0xefc5c1fc5f95645e8142a20c072cdb2c88eb255e";
+var GPUMP2_POOL="0xA40A09f3D3528d2fE8bb1e6cdB08Fc2a2c319EB3";
+var GPUMP2_CURVE="0xf26c7c6f02e74710e3660dab3550ea442ef8551f";
+var SEL_QUOTE="0xfc521e91", SEL_NATIVE_IN="0xdb73c039", SEL_FOR_NATIVE="0xdfecc67d",
+    SEL_POOL_SWAP="0xb26aefb9";
+var TOPIC_CURVE_TRADE="0x5d0b37a82cfe505a2d677b983184515b99431597e5d3a1f3e3512117094b44a3";
+var TOPIC_POOL_SWAP="0x1b3938c1fe76d448ce5576c5b981d83a3a387a6987827fa60ccefa25a71eed32";
+
+/* ---------- Market ---------- */
+var marketRows=[], marketBusy=false;
+function fmtWethNum(x){
+  if(!isFinite(x)||x<=0)return "—";
+  if(x>=1000)return x.toLocaleString("en-US",{maximumFractionDigits:0});
+  if(x>=1)return x.toFixed(3);
+  return x.toPrecision(3);
+}
+function tradeVolumes(){
+  return rpc("eth_blockNumber",[]).then(function(bnHex){
+    var bn=BigInt(bnHex),from=bn>9999n?bn-9999n:0n;
+    var range={fromBlock:"0x"+from.toString(16),toBlock:"0x"+bn.toString(16)};
+    return Promise.all([
+      rpc("eth_getLogs",[Object.assign({topics:[TOPIC_CURVE_TRADE]},range)]).catch(function(){return[];}),
+      rpc("eth_getLogs",[Object.assign({topics:[TOPIC_POOL_SWAP]},range)]).catch(function(){return[];})
+    ]);
+  }).then(function(r){
+    var vol={};
+    r[0].forEach(function(l){
+      var ws=words(l.data),dir=Number(BigInt(l.topics[2]));
+      var w=dir===0?wordUint(ws[1]):wordUint(ws[2]);
+      var k=l.address.toLowerCase();vol[k]=(vol[k]||0n)+w;
+    });
+    r[1].forEach(function(l){
+      var ws=words(l.data),tokenIn=wordAddr(l.topics[2].slice(2));
+      var buy=tokenIn.toLowerCase()===WETH.toLowerCase();
+      var w=buy?wordUint(ws[0]):wordUint(ws[1]);
+      var k=l.address.toLowerCase();vol[k]=(vol[k]||0n)+w;
+    });
+    return vol;
+  }).catch(function(){return{};});
+}
+function renderMarket(){
+  var list=el("marketList");if(!list||marketBusy)return;
+  marketBusy=true;
+  var items=(typeof lastLaunches!=="undefined"&&lastLaunches)?lastLaunches.slice(0,14):[];
+  var featured=[
+    {token:GPUMP,curve:GPUMP_CURVE,creator:"",configId:"279",name:"GIWA PUMP",symbol:"GPUMP",image:"",block:""},
+    {token:GPUMP2,curve:GPUMP2_CURVE,creator:"",configId:"315",name:"GIWA PUMP V2",symbol:"GPUMP2",image:"",block:""}
+  ];
+  var seen={},all=[];
+  featured.concat(items).forEach(function(it){
+    var k=it.token.toLowerCase();if(seen[k])return;seen[k]=1;all.push(it);
+  });
+  if(!all.length){list.innerHTML='<p class="hint">No launches read yet — open Explore and Refresh, then come back.</p>';marketBusy=false;return;}
+  list.innerHTML='<p class="hint">Reading market…</p>';
+  tradeVolumes().then(function(vol){
+    return Promise.all(all.map(function(it){
+      return Promise.all([
+        curveStats(it.curve).catch(function(){return null;}),
+        callUint(it.token,SEL.decimals).catch(function(){return 9n;}),
+        callUint(it.token,SEL.totalSupply).catch(function(){return null;}),
+        ethCall(it.curve,SEL.quoteExactInput+padUint(1000000000000000n)+padUint(0n))
+          .then(function(r){return wordUint(words(r)[1]);}).catch(function(){return null;}),
+        callAddr(it.curve,SEL.canonicalPool).catch(function(){return ZERO;})
+      ]).then(function(r){
+        var dec=Number(r[1]),out=r[3];
+        var price=(out&&out>0n)?0.001/(Number(out)/Math.pow(10,dec)):null;
+        var mcap=(price&&r[2])?price*(Number(r[2])/Math.pow(10,dec)):null;
+        var v=(vol[it.curve.toLowerCase()]||0n)+
+              (r[4]&&r[4]!==ZERO?(vol[r[4].toLowerCase()]||0n):0n);
+        return {it:it,st:r[0],price:price,mcap:mcap,vol:Number(v)/1e18,
+                pct:r[0]?r[0].pct:null};
+      });
+    }));
+  }).then(function(rows){
+    marketRows=rows;drawMarket();
+  }).catch(function(){
+    list.innerHTML='<p class="hint">Market data unavailable from the RPC right now — try Refresh.</p>';
+  }).then(function(){marketBusy=false;});
+}
+function drawMarket(){
+  var list=el("marketList");if(!list)return;
+  var key=(el("marketSort")||{}).value||"volume";
+  var rows=marketRows.slice().sort(function(a,b){
+    return ((b[key]||0)-(a[key]||0));
+  });
+  list.innerHTML="";
+  rows.forEach(function(r){
+    var btn=document.createElement("button");btn.type="button";btn.className="mkt-row";
+    var name=r.it.name?(r.it.name+(r.it.symbol?" $"+r.it.symbol:"")):shortAddr(r.it.token);
+    var status=r.st?(STATUS_LABEL[r.st.status]||""):"Unavailable";
+    btn.innerHTML='<span class="mkt-c-name"><span class="mkt-name"></span>'+
+      '<span class="mkt-sub"></span></span>'+
+      '<span class="mkt-num mkt-c-price" data-l="Price"></span>'+
+      '<span class="mkt-num mkt-c-mcap" data-l="Mcap"></span>'+
+      '<span class="mkt-num mkt-c-vol" data-l="Vol"></span>'+
+      '<span class="mkt-num mkt-c-grad" data-l="Grad"></span>';
+    btn.querySelector(".mkt-name").textContent=name;
+    btn.querySelector(".mkt-sub").textContent=status+" · "+shortAddr(r.it.token);
+    btn.querySelector(".mkt-c-price").textContent=r.price?fmtWethNum(r.price)+" WETH":"—";
+    btn.querySelector(".mkt-c-mcap").textContent=r.mcap?fmtWethNum(r.mcap)+" WETH":"—";
+    btn.querySelector(".mkt-c-vol").textContent=fmtWethNum(r.vol)+" WETH";
+    btn.querySelector(".mkt-c-grad").textContent=r.pct===null?"—":r.pct.toFixed(1)+"%";
+    btn.addEventListener("click",function(){
+      var b=document.querySelector('.navtab[data-page="explore"]');if(b)b.click();
+      openDetail(r.it);
+    });
+    list.appendChild(btn);
+  });
+}
+
+/* ---------- Swap ---------- */
+var PAIRS={
+  tamm:{pool:TAMM_POOL,token:TAMM,sym:"$tAMM",dec:6,native:true,nativeSym:"ETH"},
+  gpump:{pool:GPUMP_POOL,token:GPUMP,sym:"$GPUMP",dec:9,native:false,nativeSym:"WETH"},
+  gpump2:{pool:GPUMP2_POOL,token:GPUMP2,sym:"$GPUMP2",dec:9,native:false,nativeSym:"WETH"}
+};
+var swapDir=1; /* 1 = native -> token, -1 = token -> native */
+var swapQuote=null, swapTimer=null, swapBusy=false;
+function pair(){return PAIRS[el("swapPair").value];}
+function inDec(){return swapDir===1?18:pair().dec;}
+function outDec(){return swapDir===1?pair().dec:18;}
+function inSym(){return swapDir===1?pair().nativeSym:pair().sym;}
+function outSym(){return swapDir===1?pair().sym:pair().nativeSym;}
+function inToken(){return swapDir===1?WETH:pair().token;}
+function poolQuote(tokenIn,amt){
+  return ethCall(pair().pool,SEL_QUOTE+padAddr(tokenIn)+padUint(amt)).then(function(r){
+    var ws=words(r);
+    return {out:wordUint(ws[0]),fee:ws.length>1?wordUint(ws[1]):null};
+  });
+}
+function renderSwap(){
+  el("swapSymIn").textContent=inSym();
+  el("swapSymOut").textContent=outSym();
+  swapQuote=null;
+  var acct=(typeof state!=="undefined"&&state)?state.account:null;
+  el("swapBalIn").textContent="";el("swapBalOut").textContent="";
+  if(acct){
+    var balIn=swapDir===1
+      ? (pair().native?rpc("eth_getBalance",[acct,"latest"]).then(function(h){return BigInt(h);})
+                      :callUint(WETH,SEL.balanceOf+padAddr(acct)))
+      : callUint(pair().token,SEL.balanceOf+padAddr(acct));
+    balIn.then(function(v){
+      el("swapBalIn").textContent="Balance: "+fmtUnits(v,inDec(),6)+" "+inSym();
+    }).catch(function(){});
+  }
+  quoteSwap();
+}
+function quoteSwap(){
+  clearTimeout(swapTimer);
+  swapTimer=setTimeout(doSwapQuote,250);
+}
+function doSwapQuote(){
+  var amt=parseAmt(el("swapAmtIn").value,inDec());
+  var go=el("swapGo");
+  swapQuote=null;
+  if(!amt||amt===0n){
+    el("swapAmtOut").textContent="—";el("swapRate").textContent="—";
+    el("swapFee").textContent="—";el("swapImpact").textContent="—";
+    el("swapMin").textContent="—";
+    el("swapPlan").textContent="Enter an amount to see the transaction plan.";
+    go.disabled=true;go.textContent="Enter an amount";return;
+  }
+  var tiny=swapDir===1?1000000000000n:(10n**BigInt(Math.max(pair().dec-3,0)));
+  Promise.all([poolQuote(inToken(),amt),poolQuote(inToken(),tiny).catch(function(){return null;})])
+  .then(function(r){
+    var q=r[0];
+    if(!q.out||q.out===0n)throw new Error("zero quote");
+    var slip=BigInt(el("swapSlip").value);
+    var minOut=q.out*(10000n-slip)/10000n;
+    swapQuote={amtIn:amt,out:q.out,minOut:minOut,fee:q.fee,dir:swapDir,pair:el("swapPair").value};
+    el("swapAmtOut").textContent=fmtUnits(q.out,outDec(),6);
+    var rate=(Number(q.out)/Math.pow(10,outDec()))/(Number(amt)/Math.pow(10,inDec()));
+    el("swapRate").textContent="1 "+inSym()+" ≈ "+fmtWethNum(rate)+" "+outSym();
+    el("swapFee").textContent=q.fee!==null
+      ? fmtUnits(q.fee,inDec(),8)+" "+inSym()+" (from pool quote)"
+      : "1.00% pool fee (included in quote)";
+    if(r[1]&&r[1].out>0n){
+      var spot=(Number(r[1].out)/Math.pow(10,outDec()))/(Number(tiny)/Math.pow(10,inDec()));
+      var impact=spot>0?Math.max(0,(1-rate/spot)*100):null;
+      el("swapImpact").textContent=impact===null?"—":impact.toFixed(2)+"%";
+    }else el("swapImpact").textContent="—";
+    el("swapMin").textContent=fmtUnits(minOut,outDec(),6)+" "+outSym();
+    var acct=(typeof state!=="undefined"&&state)?state.account:null;
+    el("swapPlan").textContent="Transaction plan · swap "+fmtUnits(amt,inDec(),8)+" "+inSym()+
+      " → at least "+fmtUnits(minOut,outDec(),6)+" "+outSym()+" · "+
+      (pair().native?"via Ammora native router "+shortAddr(ROUTER):"via ARL pool "+shortAddr(pair().pool))+
+      (needsApprove()?" · exact approve first":"")+" · simulated with eth_call before signing.";
+    go.disabled=false;
+    go.textContent=acct?("Swap "+inSym()+" → "+outSym()):"Connect wallet to swap";
+  }).catch(function(){
+    el("swapAmtOut").textContent="quote failed";
+    go.disabled=true;go.textContent="Quote unavailable";
+  });
+}
+function needsApprove(){
+  return !(pair().native&&swapDir===1);
+}
+function approveSpender(){
+  return pair().native?ROUTER:pair().pool;
+}
+function swapCalldata(q,acct){
+  var deadline=BigInt(Math.floor(Date.now()/1000)+1200);
+  if(pair().native&&q.dir===1)
+    return {to:ROUTER,value:q.amtIn,
+      data:SEL_NATIVE_IN+padAddr(pair().pool)+padUint(q.minOut)+padAddr(acct)+
+           padUint(deadline)+padAddr(ZERO)};
+  if(pair().native&&q.dir===-1)
+    return {to:ROUTER,value:0n,
+      data:SEL_FOR_NATIVE+padAddr(pair().pool)+padAddr(pair().token)+padUint(q.amtIn)+
+           padUint(q.minOut)+padAddr(acct)+padUint(deadline)+padAddr(ZERO)};
+  return {to:pair().pool,value:0n,
+    data:SEL_POOL_SWAP+padAddr(inToken())+padUint(q.amtIn)+padUint(q.minOut)+
+         padAddr(acct)+padUint(deadline)};
+}
+function doSwapGo(){
+  var q=swapQuote;
+  if(swapBusy||!q)return;
+  var acct=(typeof state!=="undefined"&&state)?state.account:null;
+  if(!acct){connect().then(function(){renderSwap();});return;}
+  if(q.dir!==swapDir||q.pair!==el("swapPair").value){quoteSwap();return;}
+  swapBusy=true;
+  var go=el("swapGo");go.disabled=true;
+  setStatus("swapStatus","info","Checking allowance…");
+  var step=Promise.resolve();
+  if(needsApprove()){
+    step=callUint(inToken(),SEL.allowance+padAddr(acct)+padAddr(approveSpender()))
+    .then(function(allow){
+      if(allow>=q.amtIn)return null;
+      var approveData=SEL.approve+padAddr(approveSpender())+padUint(q.amtIn);
+      return simulate(inToken(),approveData,0n).then(function(){
+        setStatus("swapStatus","info","Step 1 — approve exactly "+
+          fmtUnits(q.amtIn,inDec(),8)+" "+inSym()+"…");
+        return sendTx(inToken(),approveData,0n);
+      }).then(function(hash){return waitReceipt(hash);});
+    });
+  }
+  step.then(function(){
+    var tx=swapCalldata(q,acct);
+    return simulate(tx.to,tx.data,tx.value).then(function(){
+      setStatus("swapStatus","info","Simulation passed. Confirm the swap in your wallet…");
+      return sendTx(tx.to,tx.data,tx.value);
+    });
+  }).then(function(hash){
+    setStatus("swapStatus","info","Swap sent: "+hash+"\nWaiting for receipt…");
+    return waitReceipt(hash);
+  }).then(function(receipt){
+    setStatus("swapStatus","ok","Swap confirmed.\nTx: "+txLink(receipt.transactionHash));
+    el("swapAmtIn").value="";
+    return refreshBalances();
+  }).catch(function(e){
+    setStatus("swapStatus","err","Swap failed: "+errText(e));
+  }).then(function(){
+    swapBusy=false;renderSwap();
+  });
+}
+window.__renderMarket=renderMarket;
+window.__renderSwap=renderSwap;
+document.addEventListener("DOMContentLoaded",function(){
+  var ms=el("marketSort");if(ms)ms.addEventListener("change",drawMarket);
+  var mr=el("marketRefresh");if(mr)mr.addEventListener("click",renderMarket);
+  var sp=el("swapPair");if(sp)sp.addEventListener("change",renderSwap);
+  var sf=el("swapFlip");if(sf)sf.addEventListener("click",function(){swapDir=-swapDir;renderSwap();});
+  var sa=el("swapAmtIn");if(sa)sa.addEventListener("input",quoteSwap);
+  var ss=el("swapSlip");if(ss)ss.addEventListener("change",quoteSwap);
+  var sg=el("swapGo");if(sg)sg.addEventListener("click",doSwapGo);
 });
 })();
 </script>

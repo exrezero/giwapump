@@ -320,6 +320,165 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55)}
   .netchip{display:none}
 }
 </style>
+
+<style>
+/* ===== mobile UI fix round (30 Dec 2026): layout/display only ===== */
+:root{--muted:#b9c2e6}
+.hint,.card .sub,.feed .sub,label,.hstat .k,.hstat .s,.launch .meta,.feed-item .fmeta,
+.trend-meta,.pf-meta,.tf-meta,.kv .k,footer{color:var(--muted)}
+.nav-ico{display:none}.nav-short{display:none}
+.koth{border-color:rgba(196,181,253,.55);
+  background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(20,16,48,.9) 55%,rgba(34,211,238,.10));
+  box-shadow:0 0 30px rgba(139,92,246,.18)}
+.koth .crown{color:#d8c690;font-size:1.35rem}
+.trend-flame{color:var(--teal);font-size:.85em}
+.ticker .ti b{color:var(--teal)} .ticker .sep{color:rgba(167,139,250,.8)}
+.trend-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center}
+.trend-main{display:flex;flex-direction:column;min-width:0}
+.trend-sym{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trend-addr{font-size:.72rem;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trend-meta{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.trend-vol{color:var(--ink);font-size:.92rem}
+.trend-sub{font-size:.7rem;color:var(--muted)}
+.tf-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+.tf-main{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap}
+.tf-sym{overflow:hidden;text-overflow:ellipsis}
+.tf-amt{flex:none;font-weight:800;color:var(--ink)}
+.tf-meta{white-space:nowrap}
+.grad-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"gname badge" "gbar gpct";
+  gap:8px 10px;align-items:center}
+.grad-row .gname{grid-area:gname;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grad-row .badge{grid-area:badge;justify-self:end;white-space:nowrap}
+.grad-row .gbar{grid-area:gbar;min-width:0}
+.grad-row .gpct{grid-area:gpct;min-width:52px;text-align:right}
+.pf-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.pf-row:not(:has(.tf-side)){grid-template-columns:minmax(0,1fr) auto}
+.pf-main{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-meta{white-space:nowrap;text-align:right}
+.unnamed-tag{display:block;font-size:.66rem;font-weight:600;color:var(--muted);letter-spacing:.04em}
+footer .kv .v{word-break:break-all}
+@media (max-width:640px){
+  .wrap{padding:12px 12px 28px}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .topbar{gap:8px;margin-bottom:10px}
+  .brand{font-size:1.08rem}.brand-icon{width:32px;height:32px}
+  #connectBtn{padding:9px 14px;font-size:.9rem}
+  .mainnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;flex-wrap:nowrap;
+    left:8px;right:8px;padding:6px;border-radius:20px}
+  .navtab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;
+    font-size:.66rem;line-height:1.15;min-height:52px;border-radius:14px;min-width:0}
+  .nav-ico{display:block;font-size:1.05rem;line-height:1.1}
+  .nav-full{display:none}.nav-short{display:block;white-space:nowrap}
+  .ticker{margin-bottom:10px}
+  .hero{padding:22px 16px 18px;border-radius:22px}
+  .hero-icon{width:76px;height:76px;margin-bottom:12px}
+  .hero h1{font-size:1.85rem}
+  .hero p{font-size:.95rem;margin-top:8px}
+  .hero .badge-row{gap:6px;margin-top:12px}
+  .pill-badge{font-size:.7rem;padding:4px 9px;white-space:normal;text-align:center}
+  .hero-cta{gap:8px;margin-top:16px;flex-wrap:nowrap}
+  .hero-cta button{flex:1 1 0;padding:12px 8px;font-size:.95rem;min-width:0}
+  .hero-stats{grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .hstat{padding:10px 12px;text-align:left}
+  .hstat .v{font-size:1.18rem}
+  .hstat .k{font-size:.66rem}.hstat .s{font-size:.72rem}
+  .card{padding:18px 16px;border-radius:20px}
+  .koth,.trending,.tradefeed{margin-top:16px;padding:16px}
+  .featured{margin-top:16px}
+  .featured .fbanner{min-height:84px}
+  .featured .fbody{padding:16px}
+  .featured .fstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .featured .fstat{padding:8px 9px;min-width:0}
+  .featured .fstat .k{font-size:.6rem;letter-spacing:.04em}
+  .featured .fstat .v{font-size:.8rem;overflow-wrap:anywhere;line-height:1.3}
+  .section-head{margin-top:22px;gap:8px}
+  .discover-tools{gap:6px}
+  .discover-tools input{flex:1 1 100%;padding:9px 14px}
+  .discover-tools select{flex:1 1 0;min-width:0;font-size:.82rem;padding:8px 6px}
+  .discover-tools button{flex:0 0 auto;padding:8px 12px;font-size:.85rem}
+  .launches{gap:10px;margin-top:12px}
+  .launch .banner{height:56px}
+  .banner .bigsym{font-size:1rem}
+  .grad-row{padding:12px 14px}
+  select{font-size:.85rem;text-overflow:ellipsis}
+  .kv{gap:10px}
+  footer{margin-top:24px}
+  footer .kv{flex-direction:column;gap:2px;align-items:flex-start}
+  footer .kv .v{text-align:left;font-size:.74rem}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+<script>
+/* ===== mobile UI fix: unnamed-token fallback + portfolio connect (display only).
+   Original renderers are untouched; this relabels placeholder text in the DOM
+   using the short address already shown on each card/item. ===== */
+(function(){
+"use strict";
+function short(a){return a&&a.length>12?a.slice(0,6)+"…"+a.slice(-4):(a||"");}
+function fixCards(){
+  document.querySelectorAll("#launchGrid > .launch").forEach(function(card){
+    var nm=card.querySelector(".name");if(!nm||nm.dataset.fixed)return;
+    if(nm.firstChild&&/Unnamed token/.test(nm.firstChild.textContent||"")){
+      var meta=card.querySelector(".meta");
+      var addr=meta?(meta.textContent.match(/0x[0-9a-fA-F]{4,}…[0-9a-fA-F]{4}/)||[])[0]:"";
+      nm.firstChild.textContent=addr||"Token";
+      var tag=document.createElement("span");tag.className="unnamed-tag";
+      tag.textContent="unnamed token";nm.appendChild(tag);nm.dataset.fixed="1";
+      var big=card.querySelector(".bigsym");
+      if(big&&/^\$\?$/.test((big.firstChild||{}).textContent||""))big.firstChild.textContent=addr||"TOKEN";
+    }
+  });
+  document.querySelectorAll(".feed-item .fname").forEach(function(fn,i){
+    if(fn.dataset.fixed||!/^Unnamed token/.test(fn.textContent))return;
+    var it=(typeof lastLaunches!=="undefined"&&lastLaunches)?lastLaunches[i]:null;
+    fn.firstChild.textContent=it?short(it.token):"Token";fn.dataset.fixed="1";
+  });
+  var dn=document.getElementById("detailName");
+  if(dn&&/^Unnamed token$/.test(dn.textContent)){
+    var dt=document.getElementById("detailToken");
+    if(dt&&dt.textContent)dn.textContent=dt.textContent;
+  }
+  var cn=document.getElementById("curveName");
+  if(cn&&/^(Unnamed token|Unnamed|Token)$/.test(cn.textContent)){
+    var ca=document.getElementById("curveToken");
+    if(ca&&ca.textContent&&ca.textContent!=="—")cn.textContent=ca.textContent;
+  }
+}
+function fixTicker(){
+  var items=(typeof lastLaunches!=="undefined"&&lastLaunches)?lastLaunches:[];
+  document.querySelectorAll("#tickerTrack .ti").forEach(function(span,i){
+    if(span.dataset.fixed)return;
+    var b=span.querySelector("b");
+    if(b&&b.textContent==="$?"){
+      var it=items.length?items[i%Math.min(items.length,14)]:null;
+      b.textContent=it?short(it.token):"new token";
+      span.childNodes.forEach(function(n){
+        if(n.nodeType===3)n.textContent=n.textContent.replace("Unnamed","launched").replace(" launched launched"," launched");
+      });
+    }
+    span.dataset.fixed="1";
+  });
+}
+function pfConnect(){
+  var row=document.getElementById("pfConnectRow"),btn=document.getElementById("pfConnectBtn");
+  if(!row||!btn)return;
+  var acct=(typeof state!=="undefined"&&state)?state.account:null;
+  row.classList.toggle("hidden",!!acct);
+  if(!btn.dataset.wired){btn.dataset.wired="1";
+    btn.addEventListener("click",function(){
+      var c=document.getElementById("connectBtn");if(c)c.click();});}
+}
+function tick(){fixCards();fixTicker();pfConnect();}
+document.addEventListener("DOMContentLoaded",function(){
+  tick();setInterval(tick,1500);
+  if(window.MutationObserver){
+    var t;
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(tick,120);})
+      .observe(document.body,{childList:true,subtree:true});
+  }
+});
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -335,11 +494,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55)}
   </div>
 
   <nav class="mainnav" aria-label="Main">
-    <button type="button" data-page="home" class="navtab active">Home</button>
-    <button type="button" data-page="explore" class="navtab">Explore</button>
-    <button type="button" data-page="create" class="navtab">Create Token</button>
-    <button type="button" data-page="graduation" class="navtab">Graduation</button>
-    <button type="button" data-page="portfolio" class="navtab">Portfolio</button>
+    <button type="button" data-page="home" class="navtab active" aria-label="Home"><span class="nav-ico" aria-hidden="true">⌂</span><span class="nav-full">Home</span><span class="nav-short">Home</span></button>
+    <button type="button" data-page="explore" class="navtab" aria-label="Explore"><span class="nav-ico" aria-hidden="true">◎</span><span class="nav-full">Explore</span><span class="nav-short">Explore</span></button>
+    <button type="button" data-page="create" class="navtab" aria-label="Create Token"><span class="nav-ico" aria-hidden="true">＋</span><span class="nav-full">Create Token</span><span class="nav-short">Create</span></button>
+    <button type="button" data-page="graduation" class="navtab" aria-label="Graduation"><span class="nav-ico" aria-hidden="true">↗</span><span class="nav-full">Graduation</span><span class="nav-short">Graduate</span></button>
+    <button type="button" data-page="portfolio" class="navtab" aria-label="Portfolio"><span class="nav-ico" aria-hidden="true">▣</span><span class="nav-full">Portfolio</span><span class="nav-short">Portfolio</span></button>
   </nav>
   <div class="ticker" aria-label="Latest launches ticker"><div class="ticker-track" id="tickerTrack"><span class="ti">Reading latest launches from GIWA Sepolia…</span></div></div>
 
@@ -359,13 +518,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55)}
 
 
   <section class="koth" id="kothSection" aria-label="King of the Hill">
-    <h2><span class="crown">👑</span> King of the Hill</h2>
+    <h2><span class="crown" aria-hidden="true">♛</span> King of the Hill</h2>
     <p class="hint" style="margin:4px 0 0">The Active bonding curve holding the most WETH right now, read live from the curve contracts.</p>
     <div id="kothBody"><div class="skel" style="min-height:74px;margin-top:12px"></div></div>
   </section>
 
   <section class="card trending" id="trendingSection" aria-label="Trending tokens">
-    <h3>🔥 Trending</h3>
+    <h3><span class="trend-flame" aria-hidden="true">▲</span> Trending</h3>
     <p class="sub">Ranked by total WETH trade volume from curve + pool trade events in the last 10,000 blocks, read live on-chain. Tap one to open it.</p>
     <div id="trendingList"><div class="skel" style="min-height:120px"></div></div>
   </section>
@@ -488,8 +647,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55)}
           <h3>Your launchpad Config</h3>
           <label for="templateSel">Curve template to clone</label>
           <select id="templateSel">
-            <option value="10">Template #10 — 2,000,000 supply · graduates at 0.0005 WETH</option>
-            <option value="178">Template #178 — 40,000,000 supply · graduates at 0.01 WETH</option>
+            <option value="10">Template #10 · 2M supply · grad 0.0005 WETH</option>
+            <option value="178">Template #178 · 40M supply · grad 0.01 WETH</option>
           </select>
           <p class="hint">Partner and creator fees go to your wallet.</p>
           <details class="tech"><summary>Config details &amp; graduation-readiness notice</summary>
@@ -639,6 +798,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55)}
       <div class="kv"><span class="k">WETH</span><span class="v" id="pfWeth">—</span></div>
       <div class="kv"><span class="k">$GPUMP</span><span class="v" id="pfGpump">—</span></div>
       <div class="kv"><span class="k">$GPUMP2</span><span class="v" id="pfGpump2">—</span></div>
+      <div class="row" id="pfConnectRow" style="margin-top:14px"><button type="button" id="pfConnectBtn" class="primary fixed">Connect wallet</button></div>
       <p class="hint" id="pfHint">Connect your wallet to read balances on GIWA Sepolia. Holdings shown are read live from the token contracts; nothing is estimated.</p>
     </div>
     <div class="card" style="margin-top:16px">
@@ -1809,7 +1969,7 @@ function renderGraduation(){
     btn.innerHTML='<span class="gname"></span><span class="badge">Reading…</span>'+
       '<span class="gbar"><span class="progress" style="display:block;margin:0"><span style="display:block;height:100%;width:0%"></span></span></span>'+
       '<b class="gpct">—</b>';
-    btn.querySelector(".gname").textContent=(r.it.name||"Token")+" $"+(r.it.symbol||"?");
+    btn.querySelector(".gname").textContent=r.it.name?(r.it.name+(r.it.symbol?" $"+r.it.symbol:"")):shortAddr(r.it.token);
     btn.addEventListener("click",function(){show("explore");openDetail(r.it);});
     r.el=btn;list.appendChild(btn);
   });
@@ -1896,13 +2056,13 @@ function renderKoth(){
     var wrap=document.createElement("div");wrap.className="koth-body";
     var grow=document.createElement("div");grow.className="grow";
     var nm=document.createElement("div");nm.style.cssText="font-weight:800;font-size:1.15rem";
-    nm.textContent=(top.it.name||"Unnamed token")+" $"+(top.it.symbol||"?");
+    nm.textContent=top.it.name?(top.it.name+(top.it.symbol?" $"+top.it.symbol:"")):shortAddr(top.it.token);
     var meta=document.createElement("div");meta.className="hint";meta.style.margin="2px 0 0";
     meta.textContent=fmtUnits(top.st.quoteReserve,18,6)+" WETH in curve · "+
       top.st.pct.toFixed(1)+"% to graduation · Config #"+top.it.configId;
     grow.appendChild(nm);grow.appendChild(meta);wrap.appendChild(grow);
     var btn=document.createElement("button");btn.type="button";btn.className="primary fixed";
-    btn.textContent="Trade $"+(top.it.symbol||"token");
+    btn.textContent=top.it.symbol?"Trade $"+top.it.symbol:"Trade";
     btn.addEventListener("click",function(){openLaunch(top.it);});
     wrap.appendChild(btn);body.appendChild(wrap);
   }).catch(function(){});
@@ -1956,10 +2116,10 @@ function loadTradeFeed(){
         var side=document.createElement("span");
         side.className="tf-side "+(t.buy?"buy":"sell");side.textContent=t.buy?"BUY":"SELL";
         var main=document.createElement("span");main.className="tf-main";
-        main.textContent="$"+t.symbol+" · "+fmtUnits(t.weth,18,6)+" WETH · "+t.kind;
+        main.innerHTML='<b class="tf-sym"></b><span class="tf-amt"></span>';main.querySelector(".tf-sym").textContent="$"+t.symbol;main.querySelector(".tf-amt").textContent=fmtUnits(t.weth,18,6)+" WETH";
         var meta=document.createElement("span");meta.className="tf-meta";
         var ago=r.bn-t.block;
-        meta.textContent="block "+t.block+(ago>0?" · "+ago+" ago":"");
+        meta.textContent=t.kind+" · #"+t.block+(ago>0?" · "+ago+" ago":"");
         btn.appendChild(side);btn.appendChild(main);btn.appendChild(meta);
         btn.addEventListener("click",function(){
           var it=t.token?findLaunchByToken(t.token):null;
@@ -2233,10 +2393,12 @@ function loadTrending(){
       rows.forEach(function(row,i){
         var btn=document.createElement("button");btn.type="button";btn.className="trend-row";
         btn.innerHTML='<span class="trend-rank">#'+(i+1)+'</span>'+
-          '<span class="trend-main"></span><span class="trend-meta"></span>';
-        btn.querySelector(".trend-main").textContent="$"+row.symbol+" · "+row.kind;
-        btn.querySelector(".trend-meta").textContent=
-          fmtUnits(row.vol,18,6)+" WETH volume · "+row.count+" trades · 10k blocks";
+          '<span class="trend-main"><b class="trend-sym"></b><span class="trend-addr"></span></span>'+
+          '<span class="trend-meta"><b class="trend-vol"></b><span class="trend-sub"></span></span>';
+        btn.querySelector(".trend-sym").textContent="$"+row.symbol;
+        btn.querySelector(".trend-addr").textContent=(row.token?shortAddr(row.token):shortAddr(row.addr))+" · "+row.kind;
+        btn.querySelector(".trend-vol").textContent=fmtUnits(row.vol,18,6)+" WETH";
+        btn.querySelector(".trend-sub").textContent=row.count+" trades · 10k blocks";
         btn.addEventListener("click",function(){
           openToken(row.token,row.symbol,row.kind==="curve"?row.addr:null);});
         list.appendChild(btn);
@@ -2285,7 +2447,7 @@ function loadPortfolioLists(){
       items.forEach(function(it){
         var btn=document.createElement("button");btn.type="button";btn.className="pf-row";
         btn.innerHTML='<span class="pf-main"></span><span class="pf-meta"></span>';
-        btn.querySelector(".pf-main").textContent=(it.name||"Unnamed token")+" $"+(it.symbol||"?");
+        btn.querySelector(".pf-main").textContent=it.name?(it.name+(it.symbol?" $"+it.symbol:"")):shortAddr(it.token);
         btn.querySelector(".pf-meta").textContent="Config #"+it.configId+" · block "+it.block;
         btn.addEventListener("click",function(){openToken(it.token,it.symbol,it.curve);});
         created.appendChild(btn);
@@ -2310,7 +2472,7 @@ function loadPortfolioLists(){
         var side=document.createElement("span");
         side.className="tf-side "+(t.buy?"buy":"sell");side.textContent=t.buy?"BUY":"SELL";
         var main=document.createElement("span");main.className="pf-main";
-        main.textContent="$"+t.symbol+" · "+fmtUnits(t.weth,18,6)+" WETH · "+t.kind;
+        main.innerHTML='<b class="tf-sym"></b><span class="tf-amt"></span>';main.querySelector(".tf-sym").textContent="$"+t.symbol;main.querySelector(".tf-amt").textContent=fmtUnits(t.weth,18,6)+" WETH";
         var meta=document.createElement("span");meta.className="pf-meta";
         meta.textContent="block "+t.block+" · ";
         var a=document.createElement("a");a.href=EXPLORER+"/tx/"+t.tx;

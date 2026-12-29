@@ -3250,5 +3250,46 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 })();
 </script>
+<style>
+/* ===== mobile repair (30 Dec 2026): desktop helpers insert avatar/panel
+   nodes at every viewport; size/isolate them below desktop width ===== */
+@media (max-width:1023px){
+  .row-ava{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:.74rem;color:#fff;flex:none;
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee)}
+  .trend-row{grid-template-columns:30px 36px minmax(0,1fr) auto;gap:8px;padding:10px 4px}
+  .trend-rank{min-width:0;font-size:.95rem}
+  .trend-sym{font-size:.95rem}
+  .trend-meta{min-width:0}
+  .trend-vol{font-size:.85rem;white-space:nowrap}
+  .trend-sub{font-size:.66rem;white-space:nowrap}
+  .tf-item{grid-template-columns:auto 36px minmax(0,1fr) auto;gap:8px;padding:10px 8px}
+  .tf-amt{font-size:.85rem;white-space:nowrap}
+  /* King of the Hill: compact avatar + metrics on mobile */
+  .koth-ava{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:1.05rem;color:#fff;position:relative;flex:none;
+    background:linear-gradient(135deg,#8b5cf6,#22d3ee)}
+  .koth-ava .koth-crown{position:absolute;top:-12px;right:-8px;width:26px;height:26px;border-radius:50%;
+    background:rgba(20,16,48,.95);border:1px solid rgba(216,198,144,.7);display:flex;align-items:center;justify-content:center}
+  .koth-metrics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .koth-metric{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;padding:6px 10px;flex:1 1 30%;min-width:0}
+  .koth-metric .k{display:block;font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .koth-metric .v{font-weight:800;font-size:.88rem;white-space:nowrap}
+  .koth-prog{margin-top:10px;width:100%}
+  /* Desktop-only wrappers/panels must not alter mobile stacking */
+  .home-cols,.pf-cols,.pf-right,.swap-layout{display:block}
+  .swap-aside{display:none}
+  .pf-cols>.card,.pf-right>.card{margin-top:18px}
+  .pf-cols>.card:first-child{margin-top:8px}
+  .card{min-width:0}
+  #trendingList,#tradeFeedList{overflow:hidden}
+}
+@media (max-width:400px){
+  .trend-row{grid-template-columns:26px 32px minmax(0,1fr) auto;gap:6px}
+  .row-ava{width:32px;height:32px;border-radius:10px;font-size:.68rem}
+  .tf-item{grid-template-columns:auto 32px minmax(0,1fr) auto;gap:6px}
+  .trend-vol{font-size:.8rem}
+}
+</style>
 </body>
 </html>

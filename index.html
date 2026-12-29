@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
 <link rel="apple-touch-icon" href="icon.png" />
@@ -819,8 +822,8 @@ document.addEventListener("DOMContentLoaded",function(){
   <section id="marketSection" class="page-section hidden" aria-label="Market">
     <div class="section-head"><h2>Market</h2></div>
     <p class="hint">Latest launches plus featured $GPUMP / $GPUMP2, read live on-chain. Price and market cap are indicative (from a 0.001 WETH curve quote); volume is WETH trade volume from curve + pool events in the last 10,000 blocks. Tap a row to open trading.</p>
-    <div class="row" style="margin:12px 0">
-      <select id="marketSort" aria-label="Sort market" style="max-width:280px">
+    <div class="row mkt-controls">
+      <select id="marketSort" aria-label="Sort market">
         <option value="volume">Sort: Volume (10k blocks)</option>
         <option value="mcap">Sort: Market cap</option>
         <option value="price">Sort: Price</option>
@@ -829,7 +832,7 @@ document.addEventListener("DOMContentLoaded",function(){
       <button type="button" id="marketRefresh">Refresh</button>
     </div>
     <div class="card" style="padding:8px 14px">
-      <div class="mkt-head" aria-hidden="true"><span>Token</span><span>Price ≈</span><span>Mcap ≈</span><span>Volume</span><span>Grad.</span></div>
+      <div class="mkt-head" aria-hidden="true"><span>Token</span><span>Status</span><span>Price ≈</span><span>Mcap ≈</span><span>Volume</span><span>Grad.</span></div>
       <div id="marketList"><p class="hint">Reading market…</p></div>
     </div>
   </section>
@@ -867,7 +870,7 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="kv"><span class="k">Price impact</span><span class="v" id="swapImpact">—</span></div>
       <div class="kv"><span class="k">Minimum received</span><span class="v" id="swapMin">—</span></div>
       <p class="hint" id="swapPlan">Enter an amount to see the transaction plan.</p>
-      <button type="button" id="swapGo" class="primary" style="width:100%" disabled>Enter an amount</button>
+      <button type="button" id="swapGo" class="primary" style="width:100%">Connect wallet to swap</button>
       <p class="status" id="swapStatus" role="status"></p>
     </div>
   </section>
@@ -2631,13 +2634,20 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <style>
 /* ===== Market + Swap tabs ===== */
-.mkt-head,.mkt-row{display:grid;grid-template-columns:minmax(0,2.2fr) 1fr 1fr 1fr .8fr;gap:10px;align-items:center}
+.mkt-controls{display:flex;gap:10px;align-items:stretch;margin:12px 0}
+.mkt-controls select{flex:1 1 auto;min-width:0;height:44px}
+.mkt-controls button{flex:0 0 auto;height:44px;align-self:stretch}
+.mkt-head,.mkt-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(96px,.9fr) repeat(4,minmax(0,1fr));gap:10px;align-items:center}
 .mkt-head{padding:10px 8px;color:var(--muted);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border)}
 .mkt-row{width:100%;text-align:left;padding:12px 8px;border:none;border-bottom:1px dashed var(--border);background:none;color:inherit;cursor:pointer;font:inherit}
 .mkt-row:hover{background:rgba(124,58,237,.10)}
-.mkt-name{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mkt-sub{display:block;color:var(--muted);font-size:.78rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mkt-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mkt-c-name{min-width:0}
+.mkt-name{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkt-sub{display:block;color:#c9d2f2;font-size:.78rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkt-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap;border:1px solid rgba(34,211,238,.55);color:#67e8f9;background:rgba(34,211,238,.10)}
+.mkt-badge.migrated{border-color:rgba(52,211,153,.6);color:#6ee7b7;background:rgba(52,211,153,.10)}
+.mkt-num{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkt-stats{display:contents}.mkt-stat{display:contents}.mkt-lab{display:none}.mkt-prog{display:none}
 .swap-card{max-width:560px}
 .swap-box{border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:12px;background:rgba(255,255,255,.03)}
 .swap-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -2651,11 +2661,17 @@ document.addEventListener("DOMContentLoaded",function(){
   .nav-short{font-size:.62rem}
   .nav-ico{font-size:.95rem}
   .mkt-head{display:none}
-  .mkt-row{grid-template-columns:minmax(0,1.6fr) 1fr 1fr;grid-template-areas:"name price mcap" "name vol grad";row-gap:2px}
-  .mkt-c-name{grid-area:name}.mkt-c-price{grid-area:price}.mkt-c-mcap{grid-area:mcap}
-  .mkt-c-vol{grid-area:vol}.mkt-c-grad{grid-area:grad}
-  .mkt-num{font-size:.85rem;text-align:right}
-  .mkt-num::before{content:attr(data-l) " ";color:var(--muted);font-size:.7rem}
+  .mkt-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name badge" "stats stats" "prog prog";row-gap:8px;column-gap:10px;padding:14px 10px}
+  .mkt-c-name{grid-area:name;min-width:0}
+  .mkt-c-badge{grid-area:badge;align-self:start}
+  .mkt-stats{grid-area:stats;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .mkt-stat{min-width:0}
+  .mkt-stat .mkt-lab{display:block;color:#c9d2f2;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .mkt-stat .mkt-num{display:block;font-size:.84rem;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+  .mkt-prog{grid-area:prog;display:block;height:8px;border-radius:999px;background:rgba(167,139,250,.22);border:1px solid rgba(167,139,250,.45);overflow:hidden}
+  .mkt-prog i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#22d3ee);border-radius:999px}
+  body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  footer{margin-bottom:8px}
 }
 </style>
 <script>
@@ -2691,6 +2707,11 @@ function fmtWethNum(x){
   if(x>=1000)return x.toLocaleString("en-US",{maximumFractionDigits:0});
   if(x>=1)return x.toFixed(3);
   return x.toPrecision(3);
+}
+function fmtPrice(x){
+  if(!x||!isFinite(x)||x<=0)return "—";
+  if(x<0.000001)return fmtWethNum(x*1000000)+" WETH/1M";
+  return fmtWethNum(x)+" WETH";
 }
 function tradeVolumes(){
   return rpc("eth_blockNumber",[]).then(function(bnHex){
@@ -2768,13 +2789,19 @@ function drawMarket(){
     var status=r.st?(STATUS_LABEL[r.st.status]||""):"Unavailable";
     btn.innerHTML='<span class="mkt-c-name"><span class="mkt-name"></span>'+
       '<span class="mkt-sub"></span></span>'+
-      '<span class="mkt-num mkt-c-price" data-l="Price"></span>'+
-      '<span class="mkt-num mkt-c-mcap" data-l="Mcap"></span>'+
-      '<span class="mkt-num mkt-c-vol" data-l="Vol"></span>'+
-      '<span class="mkt-num mkt-c-grad" data-l="Grad"></span>';
+      '<span class="mkt-c-badge"><span class="mkt-badge"></span></span>'+
+      '<span class="mkt-stats">'+
+      '<span class="mkt-stat"><span class="mkt-lab">Price</span><span class="mkt-num mkt-c-price"></span></span>'+
+      '<span class="mkt-stat"><span class="mkt-lab">Mcap</span><span class="mkt-num mkt-c-mcap"></span></span>'+
+      '<span class="mkt-stat"><span class="mkt-lab">Vol</span><span class="mkt-num mkt-c-vol"></span></span>'+
+      '<span class="mkt-stat"><span class="mkt-lab">Grad</span><span class="mkt-num mkt-c-grad"></span></span>'+
+      '</span><span class="mkt-prog" aria-hidden="true"><i></i></span>';
     btn.querySelector(".mkt-name").textContent=name;
-    btn.querySelector(".mkt-sub").textContent=status+" · "+shortAddr(r.it.token);
-    btn.querySelector(".mkt-c-price").textContent=r.price?fmtWethNum(r.price)+" WETH":"—";
+    btn.querySelector(".mkt-sub").textContent=shortAddr(r.it.token);
+    var bd=btn.querySelector(".mkt-badge");bd.textContent=status;
+    if(status==="Migrated")bd.className+=" migrated";
+    btn.querySelector(".mkt-prog i").style.width=(r.pct===null?0:Math.max(0,Math.min(100,r.pct)))+"%";
+    btn.querySelector(".mkt-c-price").textContent=fmtPrice(r.price);
     btn.querySelector(".mkt-c-mcap").textContent=r.mcap?fmtWethNum(r.mcap)+" WETH":"—";
     btn.querySelector(".mkt-c-vol").textContent=fmtWethNum(r.vol)+" WETH";
     btn.querySelector(".mkt-c-grad").textContent=r.pct===null?"—":r.pct.toFixed(1)+"%";
@@ -2836,7 +2863,9 @@ function doSwapQuote(){
     el("swapFee").textContent="—";el("swapImpact").textContent="—";
     el("swapMin").textContent="—";
     el("swapPlan").textContent="Enter an amount to see the transaction plan.";
-    go.disabled=true;go.textContent="Enter an amount";return;
+    var acct0=(typeof state!=="undefined"&&state)?state.account:null;
+    go.disabled=!acct0?false:true;
+    go.textContent=acct0?"Enter an amount":"Connect wallet to swap";return;
   }
   var tiny=swapDir===1?1000000000000n:(10n**BigInt(Math.max(pair().dec-3,0)));
   Promise.all([poolQuote(inToken(),amt),poolQuote(inToken(),tiny).catch(function(){return null;})])
@@ -2892,9 +2921,10 @@ function swapCalldata(q,acct){
 }
 function doSwapGo(){
   var q=swapQuote;
-  if(swapBusy||!q)return;
+  if(swapBusy)return;
   var acct=(typeof state!=="undefined"&&state)?state.account:null;
   if(!acct){connect().then(function(){renderSwap();});return;}
+  if(!q)return;
   if(q.dir!==swapDir||q.pair!==el("swapPair").value){quoteSwap();return;}
   swapBusy=true;
   var go=el("swapGo");go.disabled=true;

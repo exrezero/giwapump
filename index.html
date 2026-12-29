@@ -957,39 +957,62 @@ function txLink(hash) { return EXPLORER + "/tx/" + hash; }
 function addrLink(a) { return EXPLORER + "/address/" + a; }
 
 /* ---------- RPC ---------- */
-var rpcId = 1;
-function rpcFetch(method, params, attempt) {
+/* Reads go to the public RPC only (never the wallet provider: its
+   internal eth_getBlockByNumber was rate limited during Wrap, 30 Dec).
+   Wallet provider is used solely for accounts/chain switch/send.
+   Fallback: official GIWA flashblocks RPC (eth_chainId 0x164ce and
+   CORS verified 30 Dec 2026). Concurrency is capped and background
+   refresh pauses on the Swap tab / during a transaction. */
+var RPC_FALLBACK = "https://sepolia-rpc-flashblocks.giwa.io";
+window.__gpPage = "home"; window.__gpTxBusy = false;
+function bgPaused() {
+  return window.__gpTxBusy || window.__gpPage === "swap" || document.hidden;
+}
+var rpcId = 1, rpcInFlight = 0, rpcQueue = [];
+function rpcGate(fn) {
+  return new Promise(function (res, rej) {
+    function run() {
+      rpcInFlight++;
+      fn().then(function (v) { rpcInFlight--; next(); res(v); },
+                function (e) { rpcInFlight--; next(); rej(e); });
+    }
+    function next() { var n = rpcQueue.shift(); if (n) n(); }
+    if (rpcInFlight < 4) run(); else rpcQueue.push(run);
+  });
+}
+function isRateLimit(e) {
+  return /rate limit|too many|over capacity|429/i.test(String(e && e.message || e));
+}
+function rpcFetch(url, method, params, attempt) {
   attempt = attempt || 0;
-  return fetch(RPC, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method: method, params: params })
+  return rpcGate(function () {
+    return fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method: method, params: params })
+    });
   }).then(function (r) {
-    if ((r.status === 429 || r.status >= 500) && attempt < 3)
-      return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1) * (attempt + 1)); })
-        .then(function () { return rpcFetch(method, params, attempt + 1); });
+    if (r.status === 429 || r.status >= 500) throw new Error("rate limit (HTTP " + r.status + ")");
     return r.json();
   }).then(function (j) {
-    if (j && j.error) {
-      var msg = j.error.message || "RPC error";
-      if (/rate limit|too many|over capacity/i.test(msg) && attempt < 3)
-        return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1) * (attempt + 1)); })
-          .then(function () { return rpcFetch(method, params, attempt + 1); });
-      throw new Error(msg);
-    }
+    if (j && j.error) throw new Error(j.error.message || "RPC error");
     return j ? j.result : j;
   }).catch(function (e) {
-    if (attempt < 3 && /failed to fetch|network|rate limit|too many/i.test(String(e && e.message || e)))
-      return new Promise(function (res) { setTimeout(res, 700 * (attempt + 1) * (attempt + 1)); })
-        .then(function () { return rpcFetch(method, params, attempt + 1); });
+    if (attempt < 2 && (isRateLimit(e) || /failed to fetch|network/i.test(String(e && e.message || e))))
+      return new Promise(function (res) { setTimeout(res, 900 * (attempt + 1) * (attempt + 1)); })
+        .then(function () { return rpcFetch(url, method, params, attempt + 1); });
     throw e;
   });
 }
+var bnCache = { v: null, t: 0 };
 function rpc(method, params) {
-  return rpcFetch(method, params).catch(function (e) {
-    if (hasWallet() && state.account) {
-      return window.ethereum.request({ method: method, params: params });
-    }
-    throw e;
+  if (method === "eth_blockNumber" && bnCache.v && Date.now() - bnCache.t < 10000)
+    return Promise.resolve(bnCache.v);
+  return rpcFetch(RPC, method, params).catch(function (e) {
+    if (!isRateLimit(e) && !/failed to fetch|network/i.test(String(e && e.message || e))) throw e;
+    return rpcFetch(RPC_FALLBACK, method, params);
+  }).then(function (v) {
+    if (method === "eth_blockNumber") { bnCache.v = v; bnCache.t = Date.now(); }
+    return v;
   });
 }
 function ethCall(to, data, from, value) {
@@ -1066,9 +1089,16 @@ function refreshBalances() {
 function sendTx(to, data, value) {
   var tx = { from: state.account, to: to, data: data };
   if (value !== undefined && value !== null && value > 0n) tx.value = "0x" + value.toString(16);
+  window.__gpTxBusy = true;
   return ensureChain().then(function () {
     return window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
-  });
+  }).then(function (h) { window.__gpTxBusy = false; return h; },
+          function (e) {
+            window.__gpTxBusy = false;
+            if (isRateLimit(e))
+              throw new Error("RPC wallet lagi rate limit. Transaksi BELUM tentu terkirim — tunggu ±1 menit, cek riwayat wallet/explorer dulu, baru coba lagi. Jangan kirim ulang berkali-kali.");
+            throw e;
+          });
 }
 function waitReceipt(hash) {
   var tries = 0;
@@ -1090,6 +1120,8 @@ function simulate(to, data, value) {
 function errText(e) {
   var m = (e && (e.shortMessage || e.message)) || String(e);
   if (/user rejected|denied/i.test(m)) return "Rejected in wallet.";
+  if (/rate limit|too many|over capacity/i.test(m) && m.indexOf("BELUM tentu") < 0)
+    return "RPC lagi rate limit — sudah dicoba ulang otomatis. Tunggu ±1 menit lalu coba lagi.";
   return m.length > 300 ? m.slice(0, 300) + "…" : m;
 }
 
@@ -1952,7 +1984,7 @@ function init() {
     });
   });
   discover();
-  setInterval(refreshFeedOnly, 30000);
+  setInterval(function(){ if(!bgPaused()) refreshFeedOnly(); }, 30000);
 }
 document.addEventListener("DOMContentLoaded", init);
 </script>
@@ -1976,6 +2008,7 @@ var pages={
 var allSels=[".hero","#kothSection","#trendingSection","#tradeFeedSection","#howHead",".how","#discoverHead","#discoverHint",
   ".discover-layout","#detailPanel","#graduationSection","#portfolioSection","#marketSection","#swapSection"];
 function show(page){
+  window.__gpPage=page;
   allSels.forEach(function(sel){var el=q(sel);if(el)el.classList.add("hidden");});
   (pages[page]||[]).forEach(function(sel){var el=q(sel);if(el)el.classList.remove("hidden");});
   if(grid){
@@ -2345,8 +2378,8 @@ function skeletons(){
 document.addEventListener("DOMContentLoaded",function(){
   skeletons();setupCreateExtras();
   loadTradeFeed();renderKoth();
-  setInterval(loadTradeFeed,30000);
-  setInterval(function(){renderKoth();watchDetail();augmentCards();},4000);
+  setInterval(function(){ if(!bgPaused()) loadTradeFeed(); },30000);
+  setInterval(function(){ if(!bgPaused()){renderKoth();watchDetail();augmentCards();} },15000);
 });
 })();
 </script>
@@ -2531,8 +2564,8 @@ function loadPortfolioLists(){
 
 document.addEventListener("DOMContentLoaded",function(){
   loadTrending();feeNote();
-  setInterval(loadTrending,60000);
-  setInterval(function(){feeNote();loadPortfolioLists();},4000);
+  setInterval(function(){ if(!bgPaused()) loadTrending(); },60000);
+  setInterval(function(){ feeNote(); if(!bgPaused()) loadPortfolioLists(); },30000);
   var pf=document.querySelector('.navtab[data-page="portfolio"]');
   if(pf)pf.addEventListener("click",function(){setTimeout(loadPortfolioLists,300);});
 });
@@ -2933,9 +2966,9 @@ function doSwapGo(){
   if(!acct){connect().then(function(){renderSwap();});return;}
   if(!q)return;
   if(q.dir!==swapDir||q.pair!==el("swapPair").value){quoteSwap();return;}
-  swapBusy=true;
+  swapBusy=true;window.__gpTxBusy=true;
   var go=el("swapGo");go.disabled=true;
-  setStatus("swapStatus","info",pair().wrap?"Simulating…":"Checking allowance…");
+  setStatus("swapStatus","info",pair().wrap?"Simulating via public RPC…":"Checking allowance…");
   var step=Promise.resolve();
   if(needsApprove()){
     step=callUint(inToken(),SEL.allowance+padAddr(acct)+padAddr(approveSpender()))
@@ -2965,7 +2998,7 @@ function doSwapGo(){
   }).catch(function(e){
     setStatus("swapStatus","err","Transaction failed: "+errText(e));
   }).then(function(){
-    swapBusy=false;renderSwap();
+    swapBusy=false;window.__gpTxBusy=false;renderSwap();
   });
 }
 window.__renderMarket=renderMarket;

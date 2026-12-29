@@ -12,7 +12,7 @@
 <meta name="description" content="Launch and trade memecoins on GIWA Sepolia bonding curves, powered by the Ammora SDK." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   button, select, input, a.btn { min-height: 2.5rem; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -226,6 +226,59 @@
   }
   .hidden{display:none !important}
 </style>
+<style>
+/* ===== Hybrid Ultimate theme ===== */
+:root{--bg:#05060f;--surface:rgba(17,19,38,.78);--surface2:rgba(28,30,58,.85);--ink:#eef1ff;--muted:#9aa3c7;
+  --border:rgba(139,92,246,.32);--accent:#8b5cf6;--accent-ink:#ffffff;--teal:#22d3ee;--chip:rgba(139,92,246,.14);
+  --ok-bg:rgba(16,185,129,.16);--ok-ink:#6ee7b7;--warn-bg:rgba(245,158,11,.16);--warn-ink:#fcd34d;
+  --err-bg:rgba(244,63,94,.16);--err-ink:#fda4af;--shadow:0 18px 50px rgba(2,0,20,.65)}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1000px 480px at 12% -80px,rgba(139,92,246,.34),transparent 60%),
+             radial-gradient(900px 440px at 92% -60px,rgba(34,211,238,.20),transparent 60%),
+             radial-gradient(700px 500px at 50% 110%,rgba(139,92,246,.14),transparent 60%),var(--bg)}
+h1,h2,h3,.brand,.hstat .v{font-family:"Space Grotesk","Inter",system-ui,sans-serif}
+a{color:var(--teal)}
+.card,.featured,.detail,.feed{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-color:var(--border);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+button.primary{background:linear-gradient(90deg,#8b5cf6,#6366f1);border-color:transparent;color:#fff;
+  box-shadow:0 6px 28px rgba(139,92,246,.5)}
+button.teal{background:linear-gradient(90deg,#8b5cf6,#22d3ee);color:#fff}
+button:hover:not(:disabled){border-color:var(--teal)}
+input,select,textarea{background:rgba(8,10,26,.85);border-color:var(--border)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.55)}
+.hero{border-color:rgba(139,92,246,.5);
+  background:linear-gradient(130deg,rgba(139,92,246,.30),rgba(10,11,30,.94) 55%,rgba(34,211,238,.18))}
+.hero h1 em{background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c3c9ea}
+.hero-icon{box-shadow:0 0 46px rgba(139,92,246,.6),0 0 96px rgba(34,211,238,.35),0 18px 40px rgba(0,0,0,.55)}
+.hstat{background:rgba(139,92,246,.10);border-color:var(--border)}
+.hstat .v{color:#c4b5fd}
+.pill-badge{border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.14);color:#ddd6fe}
+.pill-badge.teal{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.10);color:#a5ecfb}
+.pill-badge .bdot{background:#34d399;box-shadow:0 0 8px #34d399}
+.plan{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.06)}
+.plan b{color:var(--teal)}
+.progress>div{background:linear-gradient(90deg,#8b5cf6,#22d3ee,#34d399)}
+.stepnum{background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff}
+.seg button[aria-pressed="true"]{background:linear-gradient(90deg,#8b5cf6,#6366f1);border-color:transparent;color:#fff}
+.badge.live{background:var(--ok-bg);color:var(--ok-ink);border-color:rgba(52,211,153,.45)}
+.mainnav{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px;padding:8px;border:1px solid var(--border);
+  border-radius:999px;background:rgba(13,14,34,.72);backdrop-filter:blur(14px)}
+.navtab{flex:1 1 auto;border-color:transparent;background:transparent;color:var(--muted);padding:10px 14px;white-space:nowrap}
+.navtab.active{background:linear-gradient(90deg,#8b5cf6,#6366f1);color:#fff;box-shadow:0 4px 20px rgba(139,92,246,.5)}
+.page-section{margin-top:8px}
+.grad-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;
+  border-radius:18px;padding:14px 16px;background:var(--surface);border:1px solid var(--border)}
+.grad-row .gname{font-family:"Space Grotesk",sans-serif;font-weight:700}
+.grad-row .gbar{flex:1 1 160px}
+@media (max-width:640px){
+  .mainnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;
+    margin:0;padding:6px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  .navtab{padding:9px 6px;font-size:.8rem}
+  body{padding-bottom:96px}
+  .netchip{display:none}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -240,14 +293,21 @@
     </div>
   </div>
 
+  <nav class="mainnav" aria-label="Main">
+    <button type="button" data-page="home" class="navtab active">Home</button>
+    <button type="button" data-page="explore" class="navtab">Explore</button>
+    <button type="button" data-page="create" class="navtab">Create Token</button>
+    <button type="button" data-page="graduation" class="navtab">Graduation</button>
+    <button type="button" data-page="portfolio" class="navtab">Portfolio</button>
+  </nav>
   <div class="ticker" aria-label="Latest launches ticker"><div class="ticker-track" id="tickerTrack"><span class="ti">Reading latest launches from GIWA Sepolia…</span></div></div>
 
   <section class="hero">
     <img class="hero-icon" src="icon.png" alt="GIWA PUMP" width="120" height="120" />
-    <h1>Launch a coin.<br/>Ride the <em>curve</em>.</h1>
-    <p>Create a token on a GIWA Sepolia bonding curve in two transactions, trade it before graduation, then migrate into on-chain liquidity. Every write is simulated before your wallet signs.</p>
+    <h1>Launch the <em>Next Big Thing</em>.</h1>
+    <p>Create, trade, and discover tokens on GIWA. Bonding-curve launches on GIWA Sepolia, graduation into on-chain liquidity — every write simulated before your wallet signs.</p>
     <div class="badge-row" aria-label="Project badges"><span class="pill-badge"><span class="bdot"></span>GIWA Sepolia Testnet</span><span class="pill-badge teal">Built with Ammora SDK 0.4.4</span><span class="pill-badge">✓ $GPUMP Migrated</span></div>
-    <div class="hero-cta"><button type="button" class="primary" id="ctaLaunch">Launch a token</button><button type="button" id="ctaExplore">Explore launches</button></div>
+    <div class="hero-cta"><button type="button" class="primary" id="ctaLaunch">Launch Your Token</button><button type="button" id="ctaExplore">Explore Tokens</button></div>
     <div class="hero-stats">
       <div class="hstat"><div class="k">Configs registered</div><div class="v" id="statConfigs">—</div><div class="s">on the V4 registry</div></div>
       <div class="hstat"><div class="k">Launches · last 10k blocks</div><div class="v" id="statLaunches">—</div><div class="s">from LaunchFactory events</div></div>
@@ -278,14 +338,40 @@
     </div>
   </section>
 
+  <section class="featured" id="featured2Card" aria-label="Featured token GPUMP2">
+    <div class="fbanner banner" id="featured2Banner"></div>
+    <div class="fbody">
+      <div class="row" style="justify-content:flex-start">
+        <span class="badge live">Featured · house token V2</span>
+        <span class="badge" id="featured2Status">Reading…</span>
+      </div>
+      <h2>GIWA PUMP V2 <span class="sym">$GPUMP2</span></h2>
+      <p class="sub">Graduation 1.0 WETH config — launched, graduated and migrated on GIWA Sepolia.</p>
+      <div class="fstats">
+        <div class="fstat"><div class="k">WETH in curve</div><div class="v" id="featured2Weth">—</div></div>
+        <div class="fstat"><div class="k">To graduation</div><div class="v" id="featured2Grad">—</div></div>
+        <div class="fstat"><div class="k">Indicative price</div><div class="v" id="featured2Price">—</div></div>
+      </div>
+      <div class="progress"><div id="featured2Bar"></div></div>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="primary fixed" id="featured2Trade">Trade $GPUMP2</button>
+        <span class="hint mono" id="featured2Addr"></span>
+      </div>
+    </div>
+  </section>
+
   <div class="section-head" id="discoverHead">
-    <h2>Fresh launches</h2>
+    <h2>Explore Tokens</h2>
     <div class="discover-tools">
       <input id="searchInput" placeholder="Search name, symbol or address…" autocomplete="off" />
       <select id="sortSel" aria-label="Sort launches">
         <option value="new">Newest first</option>
         <option value="grad">Closest to graduation</option>
         <option value="weth">Most WETH in curve</option>
+      </select>
+      <select id="statusSel" aria-label="Filter by status">
+        <option value="">All status</option><option value="Active">Active</option>
+        <option value="Ready">Ready to migrate</option><option value="Migrated">Migrated</option>
       </select>
       <button type="button" id="refreshBtn">Refresh</button>
     </div>
@@ -324,7 +410,7 @@
   <div class="grid">
     <!-- CREATE -->
     <section class="card" aria-labelledby="createH">
-      <h2 id="createH">Launch a token</h2>
+      <h2 id="createH">Create Token</h2>
       <p class="sub">Two transactions. Set up your launchpad config once, then launch as many tokens as you like.</p>
 
       <div class="step">
@@ -385,7 +471,7 @@
 
     <!-- TRADE -->
     <section class="card" aria-labelledby="tradeH">
-      <h2 id="tradeH">Trade</h2>
+      <h2 id="tradeH">Trading Terminal</h2>
       <p class="sub">Tap a launch card above, or paste any curve / token address.</p>
       <label for="curveInput">Curve or token address</label>
       <div class="row">
@@ -469,7 +555,25 @@
     </section>
   </div>
 
-  <div class="section-head"><h2>How graduation works</h2></div>
+  <section id="graduationSection" class="page-section hidden" aria-label="Graduation center">
+    <div class="section-head"><h2>Graduation Center</h2></div>
+    <p class="hint">Bonding-curve progress from live on-chain reads — closest to graduation first, migrated tokens included. Tap a token to open it in the terminal.</p>
+    <div id="gradList"><p class="hint">Reading launches…</p></div>
+  </section>
+
+  <section id="portfolioSection" class="page-section hidden" aria-label="Portfolio">
+    <div class="section-head"><h2>Portfolio</h2></div>
+    <div class="card">
+      <div class="kv"><span class="k">Wallet</span><span class="v mono" id="pfAddr">Not connected</span></div>
+      <div class="kv"><span class="k">Native ETH</span><span class="v" id="pfEth">—</span></div>
+      <div class="kv"><span class="k">WETH</span><span class="v" id="pfWeth">—</span></div>
+      <div class="kv"><span class="k">$GPUMP</span><span class="v" id="pfGpump">—</span></div>
+      <div class="kv"><span class="k">$GPUMP2</span><span class="v" id="pfGpump2">—</span></div>
+      <p class="hint" id="pfHint">Connect your wallet to read balances on GIWA Sepolia. Holdings shown are read live from the token contracts; nothing is estimated.</p>
+    </div>
+  </section>
+
+  <div class="section-head" id="howHead"><h2>How GIWA PUMP Works</h2></div>
   <div class="how">
     <section class="card"><h3>1 · Bonding curve</h3><p>Buys and sells trade against the ALC curve in WETH. Price rises along the curve segments set by the Config; trading fees split between protocol, creator and partner.</p></section>
     <section class="card"><h3>2 · Ready to migrate</h3><p>When the quote reserve reaches the Config threshold, the final buy fills the curve and it flips to ReadyToMigrate. Unused input from that buy simply stays in the buyer's wallet.</p></section>
@@ -1532,6 +1636,132 @@ function init() {
   setInterval(refreshFeedOnly, 30000);
 }
 document.addEventListener("DOMContentLoaded", init);
+</script>
+<script>
+/* ===== Hybrid Ultimate: tabs, filter, graduation, portfolio (display only) ===== */
+(function(){
+"use strict";
+var GPUMP2_TOKEN="0xefc5c1fc5f95645e8142a20c072cdb2c88eb255e";
+var GPUMP2_CURVE="0xf26c7c6f02e74710e3660dab3550ea442ef8551f";
+function q(sel){return document.querySelector(sel);}
+function qa(sel){return Array.prototype.slice.call(document.querySelectorAll(sel));}
+var grid=q(".grid");
+var createCard=grid?grid.children[0]:null, tradeCard=grid?grid.children[1]:null;
+var pages={
+  home:[".hero","#featuredCard","#featured2Card","#howHead",".how"],
+  explore:["#discoverHead","#discoverHint",".discover-layout","#detailPanel"],
+  create:[],
+  graduation:["#graduationSection"],
+  portfolio:["#portfolioSection"]
+};
+var allSels=[".hero","#featuredCard","#featured2Card","#howHead",".how","#discoverHead","#discoverHint",
+  ".discover-layout","#detailPanel","#graduationSection","#portfolioSection"];
+function show(page){
+  allSels.forEach(function(sel){var el=q(sel);if(el)el.classList.add("hidden");});
+  (pages[page]||[]).forEach(function(sel){var el=q(sel);if(el)el.classList.remove("hidden");});
+  if(grid){
+    if(page==="create"){grid.classList.remove("hidden");if(createCard)createCard.classList.remove("hidden");
+      if(tradeCard)tradeCard.classList.add("hidden");}
+    else if(page==="explore"){grid.classList.remove("hidden");if(createCard)createCard.classList.add("hidden");
+      if(tradeCard)tradeCard.classList.remove("hidden");}
+    else grid.classList.add("hidden");
+  }
+  qa(".navtab").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-page")===page);});
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(page==="graduation")renderGraduation();
+  if(page==="portfolio")renderPortfolio();
+}
+qa(".navtab").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-page"));});});
+var ctaL=document.getElementById("ctaLaunch"),ctaE=document.getElementById("ctaExplore");
+if(ctaL)ctaL.addEventListener("click",function(){show("create");},true);
+if(ctaE)ctaE.addEventListener("click",function(){show("explore");},true);
+document.addEventListener("click",function(e){
+  var card=e.target.closest?e.target.closest("#launchGrid > *, .feed-item"):null;
+  if(card&&q("#detailPanel")){ /* detail opens below grid; keep explore visible */ }
+},true);
+/* status filter over rendered cards */
+var statusSel=document.getElementById("statusSel");
+function applyStatusFilter(){
+  var want=statusSel?statusSel.value:"";
+  qa("#launchGrid > *").forEach(function(card){
+    if(!want){card.style.display="";return;}
+    var t=card.textContent||"";
+    var ok=want==="Ready"?/Ready to migrate/.test(t):t.indexOf(want)>=0;
+    card.style.display=ok?"":"none";
+  });
+}
+if(statusSel)statusSel.addEventListener("change",applyStatusFilter);
+var gridEl=document.getElementById("launchGrid");
+if(gridEl&&window.MutationObserver){new MutationObserver(function(){applyStatusFilter();})
+  .observe(gridEl,{childList:true,subtree:true,characterData:true});}
+/* featured GPUMP2 */
+function loadFeatured2(){
+  var banner=document.getElementById("featured2Banner");
+  if(banner&&typeof genBanner==="function"&&!banner.querySelector(".genart"))
+    genBanner(banner,GPUMP2_TOKEN,"GPUMP2","GIWA PUMP V2");
+  var addr=document.getElementById("featured2Addr");
+  if(addr)addr.textContent=shortAddr(GPUMP2_TOKEN)+" · curve "+shortAddr(GPUMP2_CURVE);
+  curveStats(GPUMP2_CURVE).then(function(st){
+    badgeFor(document.getElementById("featured2Status"),st.status);
+    document.getElementById("featured2Weth").textContent=fmtUnits(st.quoteReserve,18,6)+" WETH";
+    document.getElementById("featured2Grad").textContent=st.pct.toFixed(1)+"%";
+    document.getElementById("featured2Bar").style.width=st.pct.toFixed(1)+"%";
+  }).catch(function(){document.getElementById("featured2Status").textContent="Unavailable";});
+  callUint(GPUMP2_TOKEN,SEL.decimals).catch(function(){return 9n;}).then(function(dec){
+    return indicative(GPUMP2_CURVE,Number(dec),"GPUMP2");
+  }).then(function(txt){if(txt)document.getElementById("featured2Price").textContent=txt;});
+}
+var f2btn=document.getElementById("featured2Trade");
+if(f2btn)f2btn.addEventListener("click",function(){
+  show("explore");
+  openDetail({token:GPUMP2_TOKEN,curve:GPUMP2_CURVE,creator:"",configId:"315",
+    name:"GIWA PUMP V2",symbol:"GPUMP2",image:"",block:""});
+});
+/* graduation center from lastLaunches */
+function renderGraduation(){
+  var list=document.getElementById("gradList");
+  var items=(typeof lastLaunches!=="undefined"&&lastLaunches)?lastLaunches.slice(0,14):[];
+  if(!items.length){list.innerHTML='<p class="hint">No launches read yet — open Explore and Refresh, then come back.</p>';return;}
+  list.innerHTML="";
+  var rows=items.map(function(it){return {it:it,st:null};});
+  rows.forEach(function(r){
+    var btn=document.createElement("button");btn.type="button";btn.className="grad-row";
+    btn.innerHTML='<span class="gname"></span><span class="badge">Reading…</span>'+
+      '<span class="gbar"><span class="progress" style="display:block;margin:0"><span style="display:block;height:100%;width:0%"></span></span></span>'+
+      '<b class="gpct">—</b>';
+    btn.querySelector(".gname").textContent=(r.it.name||"Token")+" $"+(r.it.symbol||"?");
+    btn.addEventListener("click",function(){show("explore");openDetail(r.it);});
+    r.el=btn;list.appendChild(btn);
+  });
+  rows.forEach(function(r){
+    curveStats(r.it.curve).then(function(st){
+      r.st=st;
+      badgeFor(r.el.querySelector(".badge"),st.status);
+      r.el.querySelector(".progress > span").style.width=st.pct.toFixed(1)+"%";
+      r.el.querySelector(".gpct").textContent=st.pct.toFixed(1)+"%";
+      rows.sort(function(a,b){return ((b.st?b.st.pct:-1)-(a.st?a.st.pct:-1));});
+      rows.forEach(function(x){list.appendChild(x.el);});
+    }).catch(function(){r.el.querySelector(".badge").textContent="Unavailable";});
+  });
+}
+/* portfolio from live reads */
+function renderPortfolio(){
+  var acct=(typeof state!=="undefined"&&state)?state.account:null;
+  document.getElementById("pfAddr").textContent=acct?acct:"Not connected";
+  if(!acct)return;
+  rpc("eth_getBalance",[acct,"latest"]).then(function(h){
+    document.getElementById("pfEth").textContent=fmtUnits(BigInt(h),18,6)+" ETH";}).catch(function(){});
+  callUint(WETH,SEL.balanceOf+padAddr(acct)).then(function(v){
+    document.getElementById("pfWeth").textContent=fmtUnits(v,18,6)+" WETH";}).catch(function(){});
+  [[GPUMP_TOKEN,"pfGpump","GPUMP"],[GPUMP2_TOKEN,"pfGpump2","GPUMP2"]].forEach(function(pair){
+    Promise.all([callUint(pair[0],SEL.balanceOf+padAddr(acct)),
+      callUint(pair[0],SEL.decimals).catch(function(){return 9n;})]).then(function(r){
+      document.getElementById(pair[1]).textContent=fmtUnits(r[0],Number(r[1]),2)+" "+pair[2];
+    }).catch(function(){});
+  });
+}
+document.addEventListener("DOMContentLoaded",function(){loadFeatured2();show("home");});
+})();
 </script>
 </body>
 </html>

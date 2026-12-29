@@ -795,14 +795,15 @@ document.addEventListener("DOMContentLoaded",function(){
 
   <section id="swapSection" class="page-section hidden" aria-label="Swap">
     <div class="section-head"><h2>Swap</h2></div>
-    <p class="hint">ETH ↔ $tAMM via the verified Ammora native router. Quote, fee and minimum received are shown before you sign, and every swap is simulated with eth_call first. Testnet only.</p>
+    <p class="hint">ETH ↔ $tAMM via the verified Ammora native router, or ETH ↔ WETH wrap/unwrap 1:1. Quote, fee and minimum received are shown before you sign, and every swap is simulated with eth_call first. Testnet only.</p>
     <div class="card swap-card">
       <label for="swapPair">Pair</label>
       <select id="swapPair">
         <option value="tamm">ETH ↔ $tAMM</option>
+        <option value="wrap">ETH ↔ WETH (wrap / unwrap)</option>
       </select>
       <div class="swap-box">
-        <div class="swap-row"><span class="hint" style="margin:0">You pay</span><span class="hint" id="swapBalIn" style="margin:0"></span></div>
+        <div class="swap-row"><span class="hint" style="margin:0">You pay</span><span><span class="hint" id="swapBalIn" style="margin:0"></span> <button type="button" id="swapMax" style="display:none;padding:2px 10px;border-radius:999px;font-size:.78rem">Max</button></span></div>
         <div class="swap-row"><input id="swapAmtIn" inputmode="decimal" placeholder="0.0" autocomplete="off" /><b id="swapSymIn">ETH</b></div>
       </div>
       <div class="swap-flip-row"><button type="button" id="swapFlip" aria-label="Flip direction">⇅ Flip</button></div>
@@ -2785,8 +2786,11 @@ function drawMarket(){
 
 /* ---------- Swap ---------- */
 var PAIRS={
-  tamm:{pool:TAMM_POOL,token:TAMM,sym:"$tAMM",dec:6,native:true,nativeSym:"ETH"}
+  tamm:{pool:TAMM_POOL,token:TAMM,sym:"$tAMM",dec:6,native:true,nativeSym:"ETH"},
+  wrap:{wrap:true,token:WETH,sym:"WETH",dec:18,native:true,nativeSym:"ETH"}
 };
+var SEL_WETH_WITHDRAW="0x2e1a7d4d"; /* WETH withdraw(uint256) */
+var swapBalInVal=null;
 var swapDir=1; /* 1 = native -> token, -1 = token -> native */
 var swapQuote=null, swapTimer=null, swapBusy=false;
 function pair(){return PAIRS[el("swapPair").value];}
@@ -2801,19 +2805,28 @@ function poolQuote(tokenIn,amt){
     return {out:wordUint(ws[0]),fee:ws.length>1?wordUint(ws[1]):null};
   });
 }
+function balOf(sym,acct){
+  return sym==="ETH"
+    ? rpc("eth_getBalance",[acct,"latest"]).then(function(h){return BigInt(h);})
+    : callUint(sym==="WETH"?WETH:pair().token,SEL.balanceOf+padAddr(acct));
+}
 function renderSwap(){
   el("swapSymIn").textContent=inSym();
   el("swapSymOut").textContent=outSym();
-  swapQuote=null;
+  swapQuote=null;swapBalInVal=null;
+  el("swapSlip").disabled=!!pair().wrap;
   var acct=(typeof state!=="undefined"&&state)?state.account:null;
   el("swapBalIn").textContent="";el("swapBalOut").textContent="";
+  el("swapMax").style.display="none";
   if(acct){
-    var balIn=swapDir===1
-      ? (pair().native?rpc("eth_getBalance",[acct,"latest"]).then(function(h){return BigInt(h);})
-                      :callUint(WETH,SEL.balanceOf+padAddr(acct)))
-      : callUint(pair().token,SEL.balanceOf+padAddr(acct));
-    balIn.then(function(v){
+    balOf(inSym(),acct).then(function(v){
+      swapBalInVal=v;
       el("swapBalIn").textContent="Balance: "+fmtUnits(v,inDec(),6)+" "+inSym();
+      el("swapMax").style.display="";
+      quoteSwap();
+    }).catch(function(){});
+    balOf(outSym(),acct).then(function(v){
+      el("swapBalOut").textContent="Balance: "+fmtUnits(v,outDec(),6)+" "+outSym();
     }).catch(function(){});
   }
   quoteSwap();
@@ -2834,6 +2847,27 @@ function doSwapQuote(){
     var acct0=(typeof state!=="undefined"&&state)?state.account:null;
     go.disabled=!acct0?false:true;
     go.textContent=acct0?"Enter an amount":"Connect wallet to swap";return;
+  }
+  var acctW=(typeof state!=="undefined"&&state)?state.account:null;
+  if(swapBalInVal!==null&&amt>swapBalInVal){
+    el("swapAmtOut").textContent="—";
+    el("swapPlan").textContent="Amount exceeds your "+inSym()+" balance.";
+    go.disabled=true;go.textContent="Insufficient "+inSym()+" balance";return;
+  }
+  if(pair().wrap){
+    swapQuote={amtIn:amt,out:amt,minOut:amt,fee:0n,dir:swapDir,pair:el("swapPair").value};
+    el("swapAmtOut").textContent=fmtUnits(amt,18,6);
+    el("swapRate").textContent="1 ETH = 1 WETH";
+    el("swapFee").textContent="No pool fee — wrap/unwrap 1:1";
+    el("swapImpact").textContent="0%";
+    el("swapMin").textContent=fmtUnits(amt,18,6)+" "+outSym();
+    el("swapPlan").textContent="Transaction plan · "+(swapDir===1?"wrap":"unwrap")+" "+
+      fmtUnits(amt,18,8)+" "+inSym()+" → "+fmtUnits(amt,18,8)+" "+outSym()+
+      " · WETH "+shortAddr(WETH)+" "+(swapDir===1?"deposit()":"withdraw(amount)")+
+      " · no pool fee, network gas only · simulated with eth_call before signing.";
+    go.disabled=false;
+    go.textContent=acctW?(swapDir===1?"Wrap ETH":"Unwrap WETH"):"Connect wallet to swap";
+    return;
   }
   var tiny=swapDir===1?1000000000000n:(10n**BigInt(Math.max(pair().dec-3,0)));
   Promise.all([poolQuote(inToken(),amt),poolQuote(inToken(),tiny).catch(function(){return null;})])
@@ -2868,12 +2902,17 @@ function doSwapQuote(){
   });
 }
 function needsApprove(){
+  if(pair().wrap)return false;
   return !(pair().native&&swapDir===1);
 }
 function approveSpender(){
   return pair().native?ROUTER:pair().pool;
 }
 function swapCalldata(q,acct){
+  if(pair().wrap)
+    return q.dir===1
+      ? {to:WETH,value:q.amtIn,data:SEL.deposit}
+      : {to:WETH,value:0n,data:SEL_WETH_WITHDRAW+padUint(q.amtIn)};
   var deadline=BigInt(Math.floor(Date.now()/1000)+1200);
   if(pair().native&&q.dir===1)
     return {to:ROUTER,value:q.amtIn,
@@ -2896,7 +2935,7 @@ function doSwapGo(){
   if(q.dir!==swapDir||q.pair!==el("swapPair").value){quoteSwap();return;}
   swapBusy=true;
   var go=el("swapGo");go.disabled=true;
-  setStatus("swapStatus","info","Checking allowance…");
+  setStatus("swapStatus","info",pair().wrap?"Simulating…":"Checking allowance…");
   var step=Promise.resolve();
   if(needsApprove()){
     step=callUint(inToken(),SEL.allowance+padAddr(acct)+padAddr(approveSpender()))
@@ -2913,18 +2952,18 @@ function doSwapGo(){
   step.then(function(){
     var tx=swapCalldata(q,acct);
     return simulate(tx.to,tx.data,tx.value).then(function(){
-      setStatus("swapStatus","info","Simulation passed. Confirm the swap in your wallet…");
+      setStatus("swapStatus","info","Simulation passed. Confirm in your wallet…");
       return sendTx(tx.to,tx.data,tx.value);
     });
   }).then(function(hash){
-    setStatus("swapStatus","info","Swap sent: "+hash+"\nWaiting for receipt…");
+    setStatus("swapStatus","info","Transaction sent: "+hash+"\nWaiting for receipt…");
     return waitReceipt(hash);
   }).then(function(receipt){
-    setStatus("swapStatus","ok","Swap confirmed.\nTx: "+txLink(receipt.transactionHash));
+    setStatus("swapStatus","ok",(pair().wrap?(q.dir===1?"Wrap":"Unwrap")+" confirmed.":"Swap confirmed.")+"\nTx: "+txLink(receipt.transactionHash));
     el("swapAmtIn").value="";
     return refreshBalances();
   }).catch(function(e){
-    setStatus("swapStatus","err","Swap failed: "+errText(e));
+    setStatus("swapStatus","err","Transaction failed: "+errText(e));
   }).then(function(){
     swapBusy=false;renderSwap();
   });
@@ -2939,6 +2978,11 @@ document.addEventListener("DOMContentLoaded",function(){
   var sa=el("swapAmtIn");if(sa)sa.addEventListener("input",quoteSwap);
   var ss=el("swapSlip");if(ss)ss.addEventListener("change",quoteSwap);
   var sg=el("swapGo");if(sg)sg.addEventListener("click",doSwapGo);
+  var sm=el("swapMax");if(sm)sm.addEventListener("click",function(){
+    if(swapBalInVal===null)return;
+    el("swapAmtIn").value=fmtUnits(swapBalInVal,inDec(),18).replace(/,/g,"");
+    quoteSwap();
+  });
 });
 })();
 </script>

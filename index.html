@@ -511,7 +511,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <img class="hero-icon" src="icon.png" alt="GIWA PUMP" width="120" height="120" />
     <h1>Launch the <em>Next Big Thing</em>.</h1>
     <p>Create, trade, and discover tokens on GIWA. Bonding-curve launches on GIWA Sepolia, graduation into on-chain liquidity — every write simulated before your wallet signs.</p>
-    <div class="badge-row" aria-label="Project badges"><span class="pill-badge"><span class="bdot"></span>GIWA Sepolia Testnet</span><span class="pill-badge teal">Built with Ammora SDK 0.4.4</span><span class="pill-badge">✓ $GPUMP Migrated</span></div>
+    <div class="badge-row" aria-label="Project badges"><span class="pill-badge"><span class="bdot"></span>GIWA Sepolia Testnet</span><span class="pill-badge teal">Built with Ammora SDK 0.4.4</span></div>
     <div class="hero-cta"><button type="button" class="primary" id="ctaLaunch">Launch Your Token</button><button type="button" id="ctaExplore">Explore Tokens</button></div>
     <div class="hero-stats">
       <div class="hstat"><div class="k">Configs registered</div><div class="v" id="statConfigs">—</div><div class="s">on the V4 registry</div></div>
@@ -540,49 +540,6 @@ document.addEventListener("DOMContentLoaded",function(){
     <div id="tradeFeedList"><div class="skel" style="min-height:120px"></div></div>
   </section>
 
-  <section class="featured" id="featuredCard" aria-label="Featured token">
-    <div class="fbanner banner" id="featuredBanner"></div>
-    <div class="fbody">
-      <div class="row" style="justify-content:flex-start">
-        <span class="badge featured-badge">Featured · house token</span>
-        <span class="badge" id="featuredStatus">Reading…</span>
-      </div>
-      <h2>GIWA PUMP <span class="sym">$GPUMP</span></h2>
-      <p class="hint" style="margin:0">The first token launched on GIWA PUMP itself — Config #279, live on its bonding curve. Every number here is read from the curve contract.</p>
-      <div class="fstats">
-        <div class="fstat"><div class="k">WETH in curve</div><div class="v" id="featuredWeth">—</div></div>
-        <div class="fstat"><div class="k">To graduation</div><div class="v" id="featuredGrad">—</div></div>
-        <div class="fstat"><div class="k">Indicative price</div><div class="v" id="featuredPrice">—</div></div>
-      </div>
-      <div class="progress"><div id="featuredBar"></div></div>
-      <div class="row" style="margin-top:6px">
-        <button type="button" class="primary fixed" id="featuredTrade">Trade $GPUMP</button>
-        <span class="hint mono" id="featuredAddr"></span>
-      </div>
-    </div>
-  </section>
-
-  <section class="featured" id="featured2Card" aria-label="Featured token GPUMP2">
-    <div class="fbanner banner" id="featured2Banner"></div>
-    <div class="fbody">
-      <div class="row" style="justify-content:flex-start">
-        <span class="badge live">Featured · house token V2</span>
-        <span class="badge" id="featured2Status">Reading…</span>
-      </div>
-      <h2>GIWA PUMP V2 <span class="sym">$GPUMP2</span></h2>
-      <p class="sub">Graduation 1.0 WETH config — launched, graduated and migrated on GIWA Sepolia.</p>
-      <div class="fstats">
-        <div class="fstat"><div class="k">WETH in curve</div><div class="v" id="featured2Weth">—</div></div>
-        <div class="fstat"><div class="k">To graduation</div><div class="v" id="featured2Grad">—</div></div>
-        <div class="fstat"><div class="k">Indicative price</div><div class="v" id="featured2Price">—</div></div>
-      </div>
-      <div class="progress"><div id="featured2Bar"></div></div>
-      <div class="row" style="margin-top:6px">
-        <button type="button" class="primary fixed" id="featured2Trade">Trade $GPUMP2</button>
-        <span class="hint mono" id="featured2Addr"></span>
-      </div>
-    </div>
-  </section>
 
   <div class="section-head" id="discoverHead">
     <h2>Explore Tokens</h2>
@@ -802,8 +759,6 @@ document.addEventListener("DOMContentLoaded",function(){
       <div class="kv"><span class="k">Wallet</span><span class="v mono" id="pfAddr">Not connected</span></div>
       <div class="kv"><span class="k">Native ETH</span><span class="v" id="pfEth">—</span></div>
       <div class="kv"><span class="k">WETH</span><span class="v" id="pfWeth">—</span></div>
-      <div class="kv"><span class="k">$GPUMP</span><span class="v" id="pfGpump">—</span></div>
-      <div class="kv"><span class="k">$GPUMP2</span><span class="v" id="pfGpump2">—</span></div>
       <div class="row" id="pfConnectRow" style="margin-top:14px"><button type="button" id="pfConnectBtn" class="primary fixed">Connect wallet</button></div>
       <p class="hint" id="pfHint">Connect your wallet to read balances on GIWA Sepolia. Holdings shown are read live from the token contracts; nothing is estimated.</p>
     </div>
@@ -822,7 +777,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
   <section id="marketSection" class="page-section hidden" aria-label="Market">
     <div class="section-head"><h2>Market</h2></div>
-    <p class="hint">Latest launches plus featured $GPUMP / $GPUMP2, read live on-chain. Price and market cap are indicative (from a 0.001 WETH curve quote); volume is WETH trade volume from curve + pool events in the last 10,000 blocks. Tap a row to open trading.</p>
+    <p class="hint">Latest launches, read live on-chain. Price and market cap are indicative (from a 0.001 WETH curve quote); volume is WETH trade volume from curve + pool events in the last 10,000 blocks. Tap a row to open trading.</p>
     <div class="row mkt-controls">
       <select id="marketSort" aria-label="Sort market">
         <option value="volume">Sort: Volume (10k blocks)</option>
@@ -840,13 +795,11 @@ document.addEventListener("DOMContentLoaded",function(){
 
   <section id="swapSection" class="page-section hidden" aria-label="Swap">
     <div class="section-head"><h2>Swap</h2></div>
-    <p class="hint">ETH ↔ $tAMM via the verified Ammora native router; $GPUMP / $GPUMP2 via their ARL pools. Quote, fee and minimum received are shown before you sign, and every swap is simulated with eth_call first. Testnet only.</p>
+    <p class="hint">ETH ↔ $tAMM via the verified Ammora native router. Quote, fee and minimum received are shown before you sign, and every swap is simulated with eth_call first. Testnet only.</p>
     <div class="card swap-card">
       <label for="swapPair">Pair</label>
       <select id="swapPair">
         <option value="tamm">ETH ↔ $tAMM</option>
-        <option value="gpump">WETH ↔ $GPUMP</option>
-        <option value="gpump2">WETH ↔ $GPUMP2</option>
       </select>
       <div class="swap-box">
         <div class="swap-row"><span class="hint" style="margin:0">You pay</span><span class="hint" id="swapBalIn" style="margin:0"></span></div>
@@ -906,6 +859,12 @@ var FACTORY  = "0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA";
 var REGISTRY = "0x6d043014972b87406C4757a5f2d655A24e0b0aF9";
 var WETH     = "0x4200000000000000000000000000000000000006";
 var ZERO     = "0x0000000000000000000000000000000000000000";
+/* House tokens retired from the site display (30 Dec 2026): filtered
+   from every list/feed; on-chain tokens and balances untouched. */
+var HIDDEN_ADDRS = {"0xaa53ea34a5250caf70e871a440eda49789a0d521":1,"0xf09d56f538d1c0d66da41d689876c90774d62907":1,"0x0133d9529f1a651df09b8e04f5f5095223e8fa0e":1,"0xefc5c1fc5f95645e8142a20c072cdb2c88eb255e":1,"0xf26c7c6f02e74710e3660dab3550ea442ef8551f":1,"0xa40a09f3d3528d2fe8bb1e6cdb08fc2a2c319eb3":1};
+function isHiddenAddr(a) { return !!(a && HIDDEN_ADDRS[String(a).toLowerCase()]); }
+function isHiddenLaunch(it) { return !it || isHiddenAddr(it.token) || isHiddenAddr(it.curve); }
+function visibleLaunches(items) { return (items || []).filter(function (it) { return !isHiddenLaunch(it); }); }
 var BLOCKED_CONFIG = 6n; /* quarantined by Ammora readiness notice */
 var SEL = {
   /* registry */
@@ -1676,8 +1635,6 @@ function updatePlans(){
 }
 
 /* ---------- Round 2: featured, ticker, feed, detail ---------- */
-var GPUMP_TOKEN = "0xaa53ea34a5250caf70e871a440eda49789a0d521";
-var GPUMP_CURVE = "0xf09d56f538d1c0d66da41d689876c90774d62907";
 var lastLaunches = [];
 function genBanner(banner, token, symbol, name) {
   var hue = hueOf(token);
@@ -1738,21 +1695,8 @@ function badgeFor(el, st) {
   el.textContent = STATUS_LABEL[st] || ("Status " + st);
   el.className = "badge " + (st === 1 ? "live" : st === 2 ? "ready" : "done");
 }
-function loadFeatured() {
-  var banner = $("featuredBanner");
-  if (!banner.querySelector(".genart")) genBanner(banner, GPUMP_TOKEN, "GPUMP", "GIWA PUMP");
-  $("featuredAddr").textContent = shortAddr(GPUMP_TOKEN) + " · curve " + shortAddr(GPUMP_CURVE);
-  curveStats(GPUMP_CURVE).then(function (st) {
-    badgeFor($("featuredStatus"), st.status);
-    $("featuredWeth").textContent = fmtUnits(st.quoteReserve, 18, 6) + " WETH";
-    $("featuredGrad").textContent = st.pct.toFixed(1) + "%";
-    $("featuredBar").style.width = st.pct.toFixed(1) + "%";
-  }).catch(function () { $("featuredStatus").textContent = "Unavailable"; });
-  callUint(GPUMP_TOKEN, SEL.decimals).catch(function () { return 9n; }).then(function (dec) {
-    return indicative(GPUMP_CURVE, Number(dec), "GPUMP");
-  }).then(function (txt) { if (txt) $("featuredPrice").textContent = txt; });
-}
 function renderTicker(items) {
+  items = visibleLaunches(items);
   var track = $("tickerTrack");
   if (!items.length) { track.innerHTML = ""; var e = document.createElement("span"); e.className = "ti"; e.textContent = "No launches in the last 10,000 blocks yet — be the first."; track.appendChild(e); return; }
   track.innerHTML = "";
@@ -1771,6 +1715,7 @@ function renderTicker(items) {
   }
 }
 function renderFeed(items) {
+  items = visibleLaunches(items);
   var list = $("feedList"); list.innerHTML = "";
   if (!items.length) { list.innerHTML = "<p class=\"hint\">No launches in the last 10,000 blocks.</p>"; return; }
   items.slice(0, 9).forEach(function (it) {
@@ -1799,12 +1744,11 @@ function refreshFeedOnly() {
     return rpc("eth_getLogs", [{ address: FACTORY, topics: [TOPIC_LAUNCH],
       fromBlock: "0x" + from.toString(16), toBlock: "0x" + bn.toString(16) }]);
   }).then(function (logs) {
-    var items = logs.slice().reverse().map(parseLaunchLog);
+    var items = visibleLaunches(logs.slice().reverse().map(parseLaunchLog));
     lastLaunches = items;
     renderTicker(items); renderFeed(items);
-    $("statLaunches").textContent = logs.length.toString();
+    $("statLaunches").textContent = items.length.toString();
   }).catch(function () { /* keep last good feed */ });
-  loadFeatured();
 }
 function parseLaunchLog(log) {
   var ws = words(log.data);
@@ -1865,11 +1809,12 @@ function discover() {
       address: FACTORY, topics: [TOPIC_LAUNCH],
       fromBlock: "0x" + from.toString(16), toBlock: "0x" + bn.toString(16)
     }]).then(function (logs) {
-      $("statLaunches").textContent = logs.length.toString();
-      var recent = logs.slice(-12).reverse();
-      lastLaunches = logs.slice().reverse().map(parseLaunchLog);
+      lastLaunches = visibleLaunches(logs.slice().reverse().map(parseLaunchLog));
+      $("statLaunches").textContent = lastLaunches.length.toString();
+      var recent = logs.slice().reverse().filter(function (log) {
+        return !isHiddenLaunch(parseLaunchLog(log)); }).slice(0, 12);
       renderTicker(lastLaunches); renderFeed(lastLaunches);
-      $("discoverHint").textContent = logs.length
+      $("discoverHint").textContent = lastLaunches.length
         ? "From blocks " + from.toString() + "–" + bn.toString() + ". Tap a card to trade."
         : "No launches in the last 10,000 blocks.";
       var grid = $("launchGrid");
@@ -1995,10 +1940,6 @@ function init() {
     state.feeVault = fv;
     $("feeVaultAddr").textContent = fv;
   }).catch(function () { $("feeVaultAddr").textContent = "unavailable"; });
-  $("featuredTrade").addEventListener("click", function () {
-    openDetail({ token: GPUMP_TOKEN, curve: GPUMP_CURVE, creator: "", configId: "279",
-      name: "GIWA PUMP", symbol: "GPUMP", image: "", block: "" });
-  });
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var txt = $(btn.dataset.copy).textContent;
@@ -2009,7 +1950,6 @@ function init() {
       }
     });
   });
-  loadFeatured();
   discover();
   setInterval(refreshFeedOnly, 30000);
 }
@@ -2019,14 +1959,12 @@ document.addEventListener("DOMContentLoaded", init);
 /* ===== Hybrid Ultimate: tabs, filter, graduation, portfolio (display only) ===== */
 (function(){
 "use strict";
-var GPUMP2_TOKEN="0xefc5c1fc5f95645e8142a20c072cdb2c88eb255e";
-var GPUMP2_CURVE="0xf26c7c6f02e74710e3660dab3550ea442ef8551f";
 function q(sel){return document.querySelector(sel);}
 function qa(sel){return Array.prototype.slice.call(document.querySelectorAll(sel));}
 var grid=q(".grid");
 var createCard=grid?grid.children[0]:null, tradeCard=grid?grid.children[1]:null;
 var pages={
-  home:[".hero","#kothSection","#trendingSection","#featuredCard","#featured2Card","#tradeFeedSection","#howHead",".how"],
+  home:[".hero","#kothSection","#trendingSection","#tradeFeedSection","#howHead",".how"],
   explore:["#discoverHead","#discoverHint",".discover-layout","#detailPanel"],
   market:["#marketSection"],
   swap:["#swapSection"],
@@ -2034,7 +1972,7 @@ var pages={
   graduation:["#graduationSection"],
   portfolio:["#portfolioSection"]
 };
-var allSels=[".hero","#kothSection","#trendingSection","#featuredCard","#featured2Card","#tradeFeedSection","#howHead",".how","#discoverHead","#discoverHint",
+var allSels=[".hero","#kothSection","#trendingSection","#tradeFeedSection","#howHead",".how","#discoverHead","#discoverHint",
   ".discover-layout","#detailPanel","#graduationSection","#portfolioSection","#marketSection","#swapSection"];
 function show(page){
   allSels.forEach(function(sel){var el=q(sel);if(el)el.classList.add("hidden");});
@@ -2076,29 +2014,6 @@ if(statusSel)statusSel.addEventListener("change",applyStatusFilter);
 var gridEl=document.getElementById("launchGrid");
 if(gridEl&&window.MutationObserver){new MutationObserver(function(){applyStatusFilter();})
   .observe(gridEl,{childList:true,subtree:true,characterData:true});}
-/* featured GPUMP2 */
-function loadFeatured2(){
-  var banner=document.getElementById("featured2Banner");
-  if(banner&&typeof genBanner==="function"&&!banner.querySelector(".genart"))
-    genBanner(banner,GPUMP2_TOKEN,"GPUMP2","GIWA PUMP V2");
-  var addr=document.getElementById("featured2Addr");
-  if(addr)addr.textContent=shortAddr(GPUMP2_TOKEN)+" · curve "+shortAddr(GPUMP2_CURVE);
-  curveStats(GPUMP2_CURVE).then(function(st){
-    badgeFor(document.getElementById("featured2Status"),st.status);
-    document.getElementById("featured2Weth").textContent=fmtUnits(st.quoteReserve,18,6)+" WETH";
-    document.getElementById("featured2Grad").textContent=st.pct.toFixed(1)+"%";
-    document.getElementById("featured2Bar").style.width=st.pct.toFixed(1)+"%";
-  }).catch(function(){document.getElementById("featured2Status").textContent="Unavailable";});
-  callUint(GPUMP2_TOKEN,SEL.decimals).catch(function(){return 9n;}).then(function(dec){
-    return indicative(GPUMP2_CURVE,Number(dec),"GPUMP2");
-  }).then(function(txt){if(txt)document.getElementById("featured2Price").textContent=txt;});
-}
-var f2btn=document.getElementById("featured2Trade");
-if(f2btn)f2btn.addEventListener("click",function(){
-  show("explore");
-  openDetail({token:GPUMP2_TOKEN,curve:GPUMP2_CURVE,creator:"",configId:"315",
-    name:"GIWA PUMP V2",symbol:"GPUMP2",image:"",block:""});
-});
 /* graduation center from lastLaunches */
 function renderGraduation(){
   var list=document.getElementById("gradList");
@@ -2135,21 +2050,15 @@ function renderPortfolio(){
     document.getElementById("pfEth").textContent=fmtUnits(BigInt(h),18,6)+" ETH";}).catch(function(){});
   callUint(WETH,SEL.balanceOf+padAddr(acct)).then(function(v){
     document.getElementById("pfWeth").textContent=fmtUnits(v,18,6)+" WETH";}).catch(function(){});
-  [[GPUMP_TOKEN,"pfGpump","GPUMP"],[GPUMP2_TOKEN,"pfGpump2","GPUMP2"]].forEach(function(pair){
-    Promise.all([callUint(pair[0],SEL.balanceOf+padAddr(acct)),
-      callUint(pair[0],SEL.decimals).catch(function(){return 9n;})]).then(function(r){
-      document.getElementById(pair[1]).textContent=fmtUnits(r[0],Number(r[1]),2)+" "+pair[2];
-    }).catch(function(){});
-  });
 }
-document.addEventListener("DOMContentLoaded",function(){loadFeatured2();show("home");});
+document.addEventListener("DOMContentLoaded",function(){show("home");});
 })();
 </script>
 
 <script>
 /* ===== Completeness upgrade (display only): KOTH, live trades, chart,
    market cap, detail extras, create preview, portfolio estimate, toast.
-   Trade events verified on-chain 30 Dec 2026 from our own GPUMP2 curve buy
+   Trade events verified on-chain 30 Dec 2026 from curve buy
    and pool buy/sell receipts; 494 curve + 731 pool events in last 10k blocks. */
 (function(){
 "use strict";
@@ -2248,10 +2157,12 @@ function loadTradeFeed(){
   }).then(function(r){
     var trades=r.logs[0].map(function(l){return parseTrade(l,"curve");})
       .concat(r.logs[1].map(function(l){return parseTrade(l,"pool");}));
+    trades=trades.filter(function(t){return !isHiddenAddr(t.curve)&&!isHiddenAddr(t.pool);});
     trades.sort(function(a,b){return b.block-a.block||b.idx-a.idx;});
     trades=trades.slice(0,12);
     if(!trades.length){list.innerHTML='<p class="hint">No trades in the last 10,000 blocks.</p>';return;}
     return Promise.all(trades.map(resolveTrade)).then(function(ts){
+      ts=ts.filter(function(t){return !isHiddenAddr(t.token);});
       list.innerHTML="";
       ts.forEach(function(t){
         var btn=document.createElement("button");btn.type="button";btn.className="tf-item";
@@ -2423,27 +2334,6 @@ function setupCreateExtras(){
   }
 }
 
-/* ---------- Portfolio estimated value ---------- */
-function portfolioEstimate(){
-  var acct=(typeof state!=="undefined"&&state)?state.account:null;
-  if(!acct)return;
-  [[GPUMP_TOKEN,GPUMP_CURVE,"pfGpump"],[ "0xefc5c1fc5f95645e8142a20c072cdb2c88eb255e",
-    "0xf26c7c6f02e74710e3660dab3550ea442ef8551f","pfGpump2"]].forEach(function(pair){
-    Promise.all([
-      callUint(pair[0],SEL.balanceOf+padAddr(acct)),
-      ethCall(pair[1],SEL.quoteExactInput+padUint(1000000000000000n)+padUint(0n))
-    ]).then(function(r){
-      var out=wordUint(words(r[1])[1]);
-      if(!out||!r[0])return;
-      var val=0.001*Number(r[0])/Number(out);
-      if(!isFinite(val))return;
-      var cell=el(pair[2]);
-      if(cell&&cell.textContent.indexOf("≈")===-1)
-        cell.textContent+=" · ≈ "+val.toPrecision(3)+" WETH (indicative)";
-    }).catch(function(){/* quote unavailable */});
-  });
-}
-
 /* ---------- skeleton + init ---------- */
 function skeletons(){
   var grid=el("launchGrid");
@@ -2456,8 +2346,6 @@ document.addEventListener("DOMContentLoaded",function(){
   loadTradeFeed();renderKoth();
   setInterval(loadTradeFeed,30000);
   setInterval(function(){renderKoth();watchDetail();augmentCards();},4000);
-  var pf=document.querySelector('.navtab[data-page="portfolio"]');
-  if(pf)pf.addEventListener("click",function(){setTimeout(portfolioEstimate,900);});
 });
 })();
 </script>
@@ -2467,7 +2355,7 @@ document.addEventListener("DOMContentLoaded",function(){
    Portfolio created tokens + trade history. All from on-chain events in the
    last 10,000 blocks (RPC range limit), labeled as such in the UI.
    Trader is topics[1] in both curve-trade and pool-swap events, verified
-   30 Dec 2026 against our own GPUMP2 curve buy + 14 pool trades. */
+   30 Dec 2026 against curve buy + pool trade receipts. */
 (function(){
 "use strict";
 var TOPIC_CURVE_TRADE="0x5d0b37a82cfe505a2d677b983184515b99431597e5d3a1f3e3512117094b44a3";
@@ -2523,6 +2411,7 @@ function loadTrending(){
     x.logs[0].map(function(l){return parseTrade(l,"curve");})
       .concat(x.logs[1].map(function(l){return parseTrade(l,"pool");}))
       .forEach(function(t){
+        if(isHiddenAddr(t.addr))return;
         var k=t.kind+":"+t.addr.toLowerCase();
         if(!agg[k])agg[k]={kind:t.kind,addr:t.addr,vol:0n,count:0};
         agg[k].vol+=t.weth;agg[k].count++;
@@ -2586,7 +2475,7 @@ function loadPortfolioLists(){
       rpc("eth_getLogs",[Object.assign({topics:[TOPIC_POOL_SWAP,padded]},r.range)])
     ]).then(function(logs){return {r:r,logs:logs};});
   }).then(function(x){
-    var items=x.logs[0].slice().reverse().map(parseLaunchLog);
+    var items=visibleLaunches(x.logs[0].slice().reverse().map(parseLaunchLog));
     if(!items.length){
       created.innerHTML='<p class="hint">No tokens created by this wallet in the last 10,000 blocks (blocks '+
         x.r.from+"–"+x.r.bn+"). Older launches are outside the RPC range shown here.</p>";
@@ -2602,7 +2491,8 @@ function loadPortfolioLists(){
       });
     }
     var trades=x.logs[1].map(function(l){return parseTrade(l,"curve");})
-      .concat(x.logs[2].map(function(l){return parseTrade(l,"pool");}));
+      .concat(x.logs[2].map(function(l){return parseTrade(l,"pool");}))
+      .filter(function(t){return !isHiddenAddr(t.addr);});
     trades.sort(function(a,b){return b.block-a.block||b.idx-a.idx;});
     trades=trades.slice(0,20);
     if(!trades.length){
@@ -2614,6 +2504,7 @@ function loadPortfolioLists(){
         return token?symbolOf(token):"?";})
         .then(function(sym){t.symbol=sym;return t;});
     })).then(function(ts){
+      ts=ts.filter(function(t){return !isHiddenAddr(t.token);});
       hist.innerHTML="";
       ts.forEach(function(t){
         var row=document.createElement("div");row.className="pf-row";row.style.cursor="default";
@@ -2761,22 +2652,13 @@ document.addEventListener("DOMContentLoaded",function(){
    ETH<->$tAMM: pool quoteExactIn 0xfc521e91; router 0x4FC91b..C496
    swapPoolExactInNative 0xdb73c039 (payable) / swapPoolExactInForNative
    0xdfecc67d (approve exact first). Verified 30 Dec 2026 by quote +
-   eth_call simulation both directions (reverse reverts only on allowance).
-   GPUMP/GPUMP2: direct ARL pool swapExactIn 0xb26aefb9 with WETH/token
-   approve exact — the proven volume-round route. Router-native reverts
-   for ARL pools, so it is not used there. */
+   eth_call simulation both directions (reverse reverts only on allowance). */
 (function(){
 "use strict";
 function el(id){return document.getElementById(id);}
 var TAMM="0x10B3Cc2fc981277Ada576891CF649D0ABA768B06";
 var TAMM_POOL="0x1EF92A6a9BB4bBed2b385Dd5E688F88e7965BCf8";
 var ROUTER="0x4FC91b90087288520A7bB4aA7Ab5441bb4E9C496";
-var GPUMP="0xaa53ea34a5250caf70e871a440eda49789a0d521";
-var GPUMP_POOL="0x0133d9529f1a651df09b8e04f5f5095223e8fa0e";
-var GPUMP_CURVE="0xf09d56f538d1c0d66da41d689876c90774d62907";
-var GPUMP2="0xefc5c1fc5f95645e8142a20c072cdb2c88eb255e";
-var GPUMP2_POOL="0xA40A09f3D3528d2fE8bb1e6cdB08Fc2a2c319EB3";
-var GPUMP2_CURVE="0xf26c7c6f02e74710e3660dab3550ea442ef8551f";
 var SEL_QUOTE="0xfc521e91", SEL_NATIVE_IN="0xdb73c039", SEL_FOR_NATIVE="0xdfecc67d",
     SEL_POOL_SWAP="0xb26aefb9";
 var TOPIC_CURVE_TRADE="0x5d0b37a82cfe505a2d677b983184515b99431597e5d3a1f3e3512117094b44a3";
@@ -2806,11 +2688,13 @@ function tradeVolumes(){
   }).then(function(r){
     var vol={};
     r[0].forEach(function(l){
+      if(isHiddenAddr(l.address))return;
       var ws=words(l.data),dir=Number(BigInt(l.topics[2]));
       var w=dir===0?wordUint(ws[1]):wordUint(ws[2]);
       var k=l.address.toLowerCase();vol[k]=(vol[k]||0n)+w;
     });
     r[1].forEach(function(l){
+      if(isHiddenAddr(l.address))return;
       var ws=words(l.data),tokenIn=wordAddr(l.topics[2].slice(2));
       var buy=tokenIn.toLowerCase()===WETH.toLowerCase();
       var w=buy?wordUint(ws[0]):wordUint(ws[1]);
@@ -2823,12 +2707,8 @@ function renderMarket(){
   var list=el("marketList");if(!list||marketBusy)return;
   marketBusy=true;
   var items=(typeof lastLaunches!=="undefined"&&lastLaunches)?lastLaunches.slice(0,14):[];
-  var featured=[
-    {token:GPUMP,curve:GPUMP_CURVE,creator:"",configId:"279",name:"GIWA PUMP",symbol:"GPUMP",image:"",block:""},
-    {token:GPUMP2,curve:GPUMP2_CURVE,creator:"",configId:"315",name:"GIWA PUMP V2",symbol:"GPUMP2",image:"",block:""}
-  ];
   var seen={},all=[];
-  featured.concat(items).forEach(function(it){
+  visibleLaunches(items).forEach(function(it){
     var k=it.token.toLowerCase();if(seen[k])return;seen[k]=1;all.push(it);
   });
   if(!all.length){list.innerHTML='<p class="hint">No launches read yet — open Explore and Refresh, then come back.</p>';marketBusy=false;return;}
@@ -2905,9 +2785,7 @@ function drawMarket(){
 
 /* ---------- Swap ---------- */
 var PAIRS={
-  tamm:{pool:TAMM_POOL,token:TAMM,sym:"$tAMM",dec:6,native:true,nativeSym:"ETH"},
-  gpump:{pool:GPUMP_POOL,token:GPUMP,sym:"$GPUMP",dec:9,native:false,nativeSym:"WETH"},
-  gpump2:{pool:GPUMP2_POOL,token:GPUMP2,sym:"$GPUMP2",dec:9,native:false,nativeSym:"WETH"}
+  tamm:{pool:TAMM_POOL,token:TAMM,sym:"$tAMM",dec:6,native:true,nativeSym:"ETH"}
 };
 var swapDir=1; /* 1 = native -> token, -1 = token -> native */
 var swapQuote=null, swapTimer=null, swapBusy=false;
